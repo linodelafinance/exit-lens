@@ -1,0 +1,1213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://horizon-testnet.stellar.org; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Exit Lens · Stellar Testnet</title>
+<style>:root{color-scheme:dark;--bg:#0b0f17;--panel:#131a26;--sub:#0e1520;--line:#273042;--muted:#a1aec4;--soft:#c3cee0;--ink:#f4f7fc;--mint:#6de7c6;--purple:#b3a0ff;--warn:#ffba8b;--red:#ff977e;--mono:ui-monospace,Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Segoe UI Variable',Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+header{background:#101620;border-bottom:1px solid var(--line)}
+.bar,main,footer{width:min(1160px,93%);margin:auto}
+.bar,.row,.between,nav,.logo,.tags,.steps,.choices{display:flex;align-items:center;gap:12px}
+.bar,.between{justify-content:space-between}.bar{min-height:72px;gap:24px}
+.logo{font-size:22px;font-weight:690;letter-spacing:-.8px;white-space:nowrap;gap:11px}
+.symbol{height:28px;width:28px;border:3px solid var(--mint);border-radius:100%;position:relative;transform:rotate(-35deg)}
+.symbol:before,.symbol:after{content:'';position:absolute;inset:6px -6px;border-radius:20px;background:var(--mint);height:3px;box-shadow:0 0 0 2px #101620}
+.symbol:after{inset:13px -2px auto 4px;background:var(--ink)}
+nav{gap:4px;flex:1;margin-left:20px}
+button,input{font:inherit;color:inherit}button,.button{border:1px solid #344053;background:#1a2433;padding:9px 14px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:570;line-height:1.35;transition:background .12s,border-color .12s;white-space:nowrap}
+button:not(:disabled):hover{background:#243148;border-color:#51647f}button:disabled{opacity:.5;cursor:progress}button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid #d3fff2;outline-offset:3px}
+nav button,.link{background:none;border-color:transparent;color:var(--muted)}
+nav button{font-size:14px;padding:10px 15px}nav button.active{background:#223042;color:white}
+.lang{border:1px solid #334057;border-radius:9px;padding:3px;display:flex}.lang button{border:0;background:none;color:var(--muted);padding:5px 8px;font-size:12px;border-radius:6px}.lang button.active{color:var(--ink);background:#2b384d}
+.net{font-size:12px;color:var(--soft);display:flex;align-items:center;gap:8px}.net:before{content:'';width:7px;height:7px;border-radius:50%;background:#bac7df}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(31px,3.55vw,45px);line-height:1.13;font-weight:660;letter-spacing:-.049em;margin:0 0 10px}
+h2{font-size:19px;font-weight:615;letter-spacing:-.45px}h3{font-size:15px;letter-spacing:-.1px;font-weight:620}
+.hero{margin:31px 0 25px;align-items:center}.hero p{color:var(--muted);font-size:15px;max-width:760px}
+small,.small,.muted{color:var(--muted)}small,.small{font-size:12px;line-height:1.5}
+a{color:var(--mint);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration:underline;color:white}.mono,code{font:13px/1.45 var(--mono);overflow-wrap:anywhere}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;min-width:0}
+.dashboard{display:grid;grid-template-columns: minmax(0,1fr) 340px;gap:18px}
+.pad{padding:23px 24px}.upper{font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.11em;color:var(--muted)}
+.pill{border-radius:6px;font-size:12px;line-height:1.4;padding:4px 8px;background:#233044;color:#b9c9de;display:inline-flex;align-items:center;gap:7px;font-weight:580}
+.ok{color:var(--mint);background:#173536}.bad{color:var(--warn);background:#392a26}
+.chartpanel{display:flex;flex-direction:column;padding:23px 26px 19px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:20px 0 21px}
+.metric{min-width:0;padding:0 19px 0 0;--c:var(--mint)}
+.metric+.metric{padding:0 0 0 27px;border-left:1px solid var(--line);--c:var(--purple)}
+.metric .row,.key{font-size:14px;font-weight:590;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block;flex:none}
+.metric .mono{font-size:12px;font-weight:400;color:var(--muted)}
+.big{font-weight:620;letter-spacing:-.055em;font-size:clamp(32px,3.5vw,47px);line-height:1.25;color:var(--c);margin:5px 0}
+.big small{font-weight:470;font-size:16px;letter-spacing:0;color:var(--soft)}
+.cap{font-size:13px;color:var(--soft);margin-top:4px}
+.cap b{color:var(--ink);font-weight:630}
+.plot{position:relative;min-height:206px;flex:1;margin:7px 0 0}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
+.plotlabel{font-size:12px;color:var(--muted)}.dash:before{display:inline-block;content:'';width:19px;border-top:2px dashed #9caac0;margin:0 7px 3px 0}
+.center{text-align:center}.callout{border:1px solid #31425a;background:#192436;padding:14px 16px;border-radius:10px;margin-top:17px;font-size:14px;color:#dce7f8;line-height:1.5}
+.callout b{color:white;font-weight:650}.controls{display:flex;flex-direction:column;gap:18px;padding:20px 22px}
+.controls .between{gap:6px}.link{padding:5px 6px;font-weight:500}.controls label{color:var(--soft);font-size:14px}
+output{color:var(--ink);font-weight:620;font-size:15px;letter-spacing:-.015em}
+input[type=range]{appearance:none;display:block;width:100%;height:6px;border-radius:10px;cursor:pointer;background:linear-gradient(to right,var(--mint) 0%,var(--mint) var(--pct),#303e53 var(--pct));margin:15px 0 14px;touch-action:pan-y}
+input[type=range]::-webkit-slider-thumb{appearance:none;box-sizing:border-box;background:var(--mint);border:2px solid #152430;width:18px;height:18px;box-shadow:0 0 0 1px var(--mint);border-radius:50%}
+input[type=range]::-moz-range-thumb{background:var(--mint);width:15px;height:15px;border-color:#122129;border-radius:50%}
+.choices{gap:6px}.choices button{flex:1;padding:6px 3px;font-size:13px}
+.choices button.active,.primary{background:#163932;color:var(--mint);border-color:#377d70}
+.primary{padding:11px 15px;background:var(--mint);border-color:transparent;color:#071e1c;font-size:14px;font-weight:650}
+.primary:not(:disabled):hover{background:#a2f5df;color:#071e1c;border-color:transparent}
+hr{width:100%;border:none;border-top:1px solid var(--line);margin:0}
+.toggle{white-space:normal;margin-top:auto}.nudge{color:var(--muted);font-size:12px;line-height:1.45}
+section+section,details.panel,.mt{margin-top:17px}.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+summary{list-style:none;padding:17px 22px;cursor:pointer;font-size:15px;font-weight:610;display:flex;align-items:center;gap:12px;line-height:1.35}
+summary::-webkit-details-marker{display:none}summary:after{content:'+';font-size:21px;font-weight:400;margin-left:auto;color:var(--muted)}details[open] summary:after{content:'−'}
+.body{border-top:1px solid var(--line);font-size:14px;padding:18px 22px;color:var(--soft)}.body p+p{margin-top:10px}
+.default{color:var(--ink)}.compact{font-size:13px;color:var(--muted)}
+.cols,.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.cols>*{min-width:0}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;text-align:right}
+td,th{font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line);padding:10px 8px;white-space:nowrap}
+td:first-child,th:first-child{text-align:left;padding-left:0}th{color:var(--muted);font-size:12px;font-weight:530}
+.idblock{border:1px solid var(--line);background:var(--sub);padding:15px;border-radius:12px}
+.idblock code{display:block;color:var(--muted);margin:6px 0 14px}
+footer{padding:18px 0 30px;color:var(--muted);font-size:12.5px;line-height:1.55}
+.livegrid{display:grid;grid-template-columns:minmax(0,0.87fr) minmax(0,1.3fr);gap:17px;align-items:start}
+form{display:flex;flex-direction:column;gap:15px;min-width:0}
+form label{display:block;font-size:13px;color:var(--soft);font-weight:550;min-width:0}
+input[type=text]{min-width:0;width:100%;display:block;border:1px solid #35445c;background:#0d141e;padding:12px 10px;font:14px var(--mono);border-radius:8px;margin-top:6px}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+.empty{padding:40px 10px}.empty .symbol{margin:0 auto 23px;display:block;height:35px;width:35px;border-width:4px}.empty .symbol:after{top:16px}.empty .symbol:before{top:9px}
+.empty p{max-width:400px;margin:12px auto;font-size:14px;color:var(--soft)}
+.kv{padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--muted)}
+.kv strong{color:var(--ink);text-align:right;font-size:14px;font-weight:590;overflow-wrap:anywhere}
+.route{padding:12px 0;border-bottom:1px solid var(--line);color:var(--soft);font-size:14px}
+.route span{overflow-wrap:anywhere}.route b{white-space:nowrap}.route .mono{font-size:12px}
+#results .big{font-size:clamp(23px,2.4vw,36px);overflow-wrap:anywhere}
+.track{display:grid;grid-template-columns:1fr 36px 1fr 36px 1fr;align-items:center;padding:22px 0 0}
+.step{padding:18px 20px;background:var(--sub);border:1px solid var(--line);border-radius:12px}
+.step strong{display:block;font-size:clamp(21px,2.1vw,30px);letter-spacing:-.035em;font-weight:600;margin:7px 0}
+.step strong small{font-size:14px;color:var(--soft);letter-spacing:0}
+.arr{text-align:center;color:#8395b0;font-size:22px}.gain{color:var(--mint)}.down{color:var(--warn)}
+.actionbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:20px}
+#receiptTable td:nth-child(3),#receiptTable td:nth-child(4){font-family:var(--mono)}
+.hash{font:12px/1.5 var(--mono);overflow-wrap:anywhere}
+@media(min-width:1500px){.hero{margin:43px 0 32px}.plot{min-height:240px}}
+@media(max-width:1024px){.dashboard{grid-template-columns: minmax(0,1fr) 302px;gap:13px}.chartpanel,.pad{padding:20px}.controls{padding:19px;gap:17px}.metric+.metric{padding-left:17px}.metric{padding-right:10px}.bar{gap:10px}nav{margin-left:0}nav button{padding:9px}.livegrid{grid-template-columns:2fr 3fr}.hero{margin-top:26px}.hero p{font-size:14px}}
+@media(max-width:850px){.bar{flex-wrap:wrap;padding:16px 0 10px}.bar nav{order:3;flex:0 0 100%;justify-content:space-between;gap:2px}nav button{flex:1}.dashboard,.livegrid{grid-template-columns:1fr}.controls{display:grid;grid-template-columns:1fr 1fr;gap:20px 28px}.controls hr{display:none}.controls>.between,.controls .toggle{grid-column:1/-1}.controls .toggle{align-self:end}.track{grid-template-columns:1fr 23px 1fr 23px 1fr}.step{padding:13px}.big{font-size:35px}.plot{min-height:220px}.hero{flex-wrap:wrap}.hero h1{font-size:36px}.metric .row{flex-wrap:wrap}.panel{border-radius:14px}}
+@media(max-width:600px){.hero{gap:14px;margin:20px 0 16px}.hero h1{font-size:30px}.hero .action{padding:7px 10px}.bar,main,footer{width:93%}.net{font-size:11px;gap:5px}.logo{font-size:18px;gap:9px}.logo .symbol{width:24px;height:24px}.logo .symbol:before{top:4px}.logo .symbol:after{top:11px}
+nav button{font-size:13px;padding:9px 4px}.pad,.chartpanel,.controls{padding:15px}.controls{display:flex;gap:15px}.controls .toggle{width:100%}.plot{min-height:182px}.metrics{margin:14px 0}.metric .mono{display:none}.metric .row{font-size:13px}.metric+.metric{padding-left:12px}.big{font-size:28px}.big small{font-size:12px}.cap{font-size:12px}.callout{margin-top:13px;font-size:13px;padding:12px}.plotlabel{font-size:11px}h2{font-size:16px}.pill{font-size:11px;padding:4px 6px}.meta{gap:6px}.chartpanel .between{flex-wrap:wrap;gap:5px}.track{grid-template-columns:1fr;gap:5px}.arr{transform:rotate(90deg);width:23px;justify-self:center;pointer-events:none;font-size:15px}.step strong{font-size:23px;line-height:1.2}.cols{grid-template-columns:1fr}.body{padding:14px}.body,.kv,td{font-size:13px}summary{font-size:14px;padding:13px 15px;gap:6px;flex-wrap:wrap}.between{gap:8px}.idblock{padding:11px}.row{gap:8px}.tagline{font-size:12px}.lang button{font-size:11px;padding:4px 7px}.actionbar{gap:10px;flex-wrap:wrap}.kv{align-items:flex-start}.kv strong{font-size:13px}.controls .nudge{font-size:12px}.chartpanel .pill{white-space:normal}.empty{padding:12px 0}.route{flex-wrap:wrap}.formgrid{gap:10px}}
+@media(max-width:360px){.net{display:none}nav button{font-size:12px}.big{font-size:25px}.hero h1{font-size:28px}.plotlabel{font-size:10px}}
+.reserves{border-top:1px solid var(--line);padding-top:12px}.res{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:12px}.res b{width:7px}.res div{flex:1;background:#273448;border-radius:4px;overflow:hidden;height:6px}.res i{height:100%;display:block;background:var(--mint);border-radius:4px}.res+.res i{background:var(--purple)}.res span{width:48px;text-align:right;font-size:13px}.res+.res b{color:var(--purple)}.res b{color:var(--mint)}
+@media(max-width:850px) and (min-width:601px){.controls .toggle{grid-column:auto}.reserves{border:0;padding:0}.controls{gap:14px 28px}.controls hr{display:none}}
+@media(max-width:600px){.reserves{display:none}.res{gap:7px}.actionbar{gap:5px}.metric .big small{display:inline-block}#results .metrics{grid-template-columns:1fr;gap:14px}#results .metric+.metric{padding:0;border-left:0}#results .big{font-size:27px}.plot{min-height:158px}.chartpanel .callout{font-size:12.5px}}
+.big.precise{font-size:clamp(25px,2.95vw,40px);line-height:1.47}
+@media(max-width:600px){.big.precise{font-size:clamp(18px,5.3vw,26px);line-height:1.6}.big.precise small{font-size:10px}.app{min-width:0}}
+.wallet{margin-top:19px}
+.wallet .compact{margin-top:7px;line-height:1.55}.wallet .between,#pending .between,#proofPanel .between{flex-wrap:wrap}
+.wallet .kv{border:0;padding:13px 0 6px}
+.strip{height:8px;position:relative;background:#253142;border-radius:4px;margin:2px 0 13px}
+.strip i,.strip b{display:block;height:100%;border-radius:4px}
+.strip b{width:2px;position:absolute;top:-3px;height:14px;background:#fff}
+.basebar{background:#8294b0}.mintbar{background:var(--mint)}.purplebar{background:var(--purple)}
+#pending .choices button,#proofPanel button{white-space:normal}
+#pending .choices{margin-top:14px;flex-wrap:wrap}
+#pending .choices button{padding:9px 12px;flex:1 1 152px}
+#pending .step strong{overflow-wrap:anywhere}
+#pending .step{min-width:0}
+#pending .callout{line-height:1.6}
+#proofPanel .hash{display:block;margin:10px 0;color:var(--muted)}
+#proofPanel .body{line-height:1.6}
+.preview-copy{color:var(--soft);margin-top:10px;font-size:14px}
+@media(max-width:600px){.wallet .cols{grid-template-columns:1fr}#pending .choices button{flex-basis:100%}.wallet .kv{font-size:13px}.wallet .kv strong{font-size:12px}}
+
+.proofChecks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.proofChecks>div{display:flex;flex-direction:column;align-items:flex-start;gap:8px;font-size:13px;color:var(--soft)}
+.proofChecks button{font-weight:600;min-height:42px}
+@media(max-width:600px){.proofChecks{grid-template-columns:1fr}.proofChecks button{width:100%}}
+</style>
+</head>
+<body>
+<header id="head"></header>
+<main id="root"></main>
+<footer id="foot"></footer>
+<noscript>Exit Lens requires JavaScript. Open the downloaded file in a current browser.</noscript>
+<script>
+'use strict';
+const Archive={"network":"testnet","ledger":6315592,"closedAt":"2026-12-18T13:46:55Z","hash":"9fa711cbfa3db3b105b40d14710cc5cac52a04c102ad24bd195260610990bbca","ledgerSource":{"url":"https://horizon-testnet.stellar.org/ledgers/6315592","date":"Fri, 18 Dec 2026 13:47:03 GMT"},"ledgerRecord":{"sequence":6315592,"closed_at":"2026-12-18T13:46:55Z","hash":"9fa711cbfa3db3b105b40d14710cc5cac52a04c102ad24bd195260610990bbca","header_xdr":"AAAAHuSciXG1eb/7L3AAuwUvxPMUJaI0pQ4aH5XvDiaTJQnBICsLv+9KmbioamRJ96vqsmdIjrMJjMflEargA9ioHn4AAAAAayU5TwAAAAAAAAADAAABooln3c8AAAAA1XJp2WJQ90ltB5vi6DUSNu//6NOcLga/q7FCHxf8ZxwAAABAhy94KzaRgIpc22N+yGfrlx+RAMsWhWkxdAB9CgYGBHdRV2vdZK1+w6z02lU5smTiWFhSq+Lkayy7A91buT2gBJaSNJqK8HOE6rTgbB413CYBr2fQchV/OyCcFUlVp5zoI0ZdaMhKk3leeEQ3rWS7glc78cl+WUaXWcjtQ0mJ/JkAYF5IDeC2s6dkAAAAADByXBqpjwAAAAAAAAAAABTEOgAAAGQATEtAAAAAyJipAJsohQDSk98XfwZ8FSf/Ox+d+XqR6UdhMBNyWYTBDVQzwSXUyPopJm/mlX9lJjBVkcWpktOHolv5+PPXEESz7RgoBNorTLTE5T1Ni+9hEiRr7VMjcgQXmUQ3THnp89agLr30gwHyZqrZeJzjR4hxJnYj1fqpC48clitFun9VAAAAAA==","protocol_version":30},"pools":[{"id":"00493f44da8f39c103330bdbf5bf2c82b833433218b8af9dbc737c6b542670f8","issuer":"GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI","code":"FLUTTER","feeBp":30,"reserveIn":"500.0000000","reserveOut":"500.0000000","issuerAccount":{"account_id":"GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI","last_modified_ledger":5658436,"flags":{"auth_required":false,"auth_revocable":false,"auth_immutable":false,"auth_clawback_enabled":false}},"poolRecord":{"id":"00493f44da8f39c103330bdbf5bf2c82b833433218b8af9dbc737c6b542670f8","type":"constant_product","fee_bp":30,"reserves":[{"asset":"native","amount":"500.0000000"},{"asset":"FLUTTER:GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI","amount":"500.0000000"}],"last_modified_ledger":5658443,"total_trustlines":"1","total_shares":"500.0000000"},"poolSource":{"url":"https://horizon-testnet.stellar.org/liquidity_pools/00493f44da8f39c103330bdbf5bf2c82b833433218b8af9dbc737c6b542670f8","date":"Fri, 18 Dec 2026 13:46:59 GMT","ledger":6315592},"issuerSource":{"url":"https://horizon-testnet.stellar.org/accounts/GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI","date":"Fri, 18 Dec 2026 13:46:58 GMT","ledger":6315592},"samples":[{"quantity":1,"paths":[{"source_asset_type":"credit_alphanum12","source_asset_code":"FLUTTER","source_asset_issuer":"GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI","source_amount":"1.0000000","destination_asset_type":"native","destination_amount":"0.9950159","path":[]}],"source":{"url":"https://horizon-testnet.stellar.org/paths/strict-send?source_asset_type=credit_alphanum12&source_asset_code=FLUTTER&source_asset_issuer=GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI&source_amount=1&destination_assets=native","date":"Fri, 18 Dec 2026 13:46:59 GMT","ledger":6315592},"comparison":{"poolEstimate":"0.9950159","bestDirect":"0.9950159","bestReturned":"0.9950159","directMinusPoolUnits":0}},{"quantity":10,"paths":[{"source_asset_type":"credit_alphanum12","source_asset_code":"FLUTTER","source_asset_issuer":"GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI","source_amount":"10.0000000","destination_asset_type":"native","destination_amount":"9.7750848","path":[]}],"source":{"url":"https://horizon-testnet.stellar.org/paths/strict-send?source_asset_type=credit_alphanum12&source_asset_code=FLUTTER&source_asset_issuer=GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI&source_amount=10&destination_assets=native","date":"Fri, 18 Dec 2026 13:46:58 GMT","ledger":6315592},"comparison":{"poolEstimate":"9.7750848","bestDirect":"9.7750848","bestReturned":"9.7750848","directMinusPoolUnits":0}},{"quantity":50,"paths":[{"source_asset_type":"credit_alphanum12","source_asset_code":"FLUTTER","source_asset_issuer":"GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI","source_amount":"50.0000000","destination_asset_type":"native","destination_amount":"45.3305446","path":[]}],"source":{"url":"https://horizon-testnet.stellar.org/paths/strict-send?source_asset_type=credit_alphanum12&source_asset_code=FLUTTER&source_asset_issuer=GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI&source_amount=50&destination_assets=native","date":"Fri, 18 Dec 2026 13:46:59 GMT","ledger":6315592},"comparison":{"poolEstimate":"45.3305446","bestDirect":"45.3305446","bestReturned":"45.3305446","directMinusPoolUnits":0}},{"quantity":100,"paths":[{"source_asset_type":"credit_alphanum12","source_asset_code":"FLUTTER","source_asset_issuer":"GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI","source_amount":"100.0000000","destination_asset_type":"native","destination_amount":"83.1248957","path":[]}],"source":{"url":"https://horizon-testnet.stellar.org/paths/strict-send?source_asset_type=credit_alphanum12&source_asset_code=FLUTTER&source_asset_issuer=GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI&source_amount=100&destination_assets=native","date":"Fri, 18 Dec 2026 13:46:58 GMT","ledger":6315592},"comparison":{"poolEstimate":"83.1248957","bestDirect":"83.1248957","bestReturned":"83.1248957","directMinusPoolUnits":0}},{"quantity":200,"paths":[{"source_asset_type":"credit_alphanum12","source_asset_code":"FLUTTER","source_asset_issuer":"GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI","source_amount":"200.0000000","destination_asset_type":"native","destination_amount":"142.5507577","path":[]}],"source":{"url":"https://horizon-testnet.stellar.org/paths/strict-send?source_asset_type=credit_alphanum12&source_asset_code=FLUTTER&source_asset_issuer=GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI&source_amount=200&destination_assets=native","date":"Fri, 18 Dec 2026 13:46:59 GMT","ledger":6315592},"comparison":{"poolEstimate":"142.5507577","bestDirect":"142.5507577","bestReturned":"142.5507577","directMinusPoolUnits":0}}]},{"id":"018f300a4f1d66f68b3234572698cfea707c20308285d611ae0e8fefe8d9a0d1","issuer":"GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H","code":"FLUTTER","feeBp":30,"reserveIn":"249.0000000","reserveOut":"249.0000000","issuerAccount":{"account_id":"GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H","last_modified_ledger":4641511,"flags":{"auth_required":false,"auth_revocable":false,"auth_immutable":false,"auth_clawback_enabled":false}},"poolRecord":{"id":"018f300a4f1d66f68b3234572698cfea707c20308285d611ae0e8fefe8d9a0d1","type":"constant_product","fee_bp":30,"reserves":[{"asset":"native","amount":"249.0000000"},{"asset":"FLUTTER:GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H","amount":"249.0000000"}],"last_modified_ledger":4641530,"total_trustlines":"1","total_shares":"249.0000000"},"poolSource":{"url":"https://horizon-testnet.stellar.org/liquidity_pools/018f300a4f1d66f68b3234572698cfea707c20308285d611ae0e8fefe8d9a0d1","date":"Fri, 18 Dec 2026 13:46:59 GMT","ledger":6315592},"issuerSource":{"url":"https://horizon-testnet.stellar.org/accounts/GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H","date":"Fri, 18 Dec 2026 13:46:58 GMT","ledger":6315592},"samples":[{"quantity":1,"paths":[{"source_asset_type":"credit_alphanum12","source_asset_code":"FLUTTER","source_asset_issuer":"GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H","source_amount":"1.0000000","destination_asset_type":"native","destination_amount":"0.9930239","path":[]}],"source":{"url":"https://horizon-testnet.stellar.org/paths/strict-send?source_asset_type=credit_alphanum12&source_asset_code=FLUTTER&source_asset_issuer=GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H&source_amount=1&destination_assets=native","date":"Fri, 18 Dec 2026 13:46:58 GMT","ledger":6315592},"comparison":{"poolEstimate":"0.9930239","bestDirect":"0.9930239","bestReturned":"0.9930239","directMinusPoolUnits":0}},{"quantity":10,"paths":[{"source_asset_type":"credit_alphanum12","source_asset_code":"FLUTTER","source_asset_issuer":"GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H","source_amount":"10.0000000","destination_asset_type":"native","destination_amount":"9.5861682","path":[]}],"source":{"url":"https://horizon-testnet.stellar.org/paths/strict-send?source_asset_type=credit_alphanum12&source_asset_code=FLUTTER&source_asset_issuer=GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H&source_amount=10&destination_assets=native","date":"Fri, 18 Dec 2026 13:46:58 GMT","ledger":6315592},"comparison":{"poolEstimate":"9.5861682","bestDirect":"9.5861682","bestReturned":"9.5861682","directMinusPoolUnits":0}},{"quantity":50,"paths":[{"source_asset_type":"credit_alphanum12","source_asset_code":"FLUTTER","source_asset_issuer":"GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H","source_amount":"50.0000000","destination_asset_type":"native","destination_amount":"41.5347164","path":[]}],"source":{"url":"https://horizon-testnet.stellar.org/paths/strict-send?source_asset_type=credit_alphanum12&source_asset_code=FLUTTER&source_asset_issuer=GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H&source_amount=50&destination_assets=native","date":"Fri, 18 Dec 2026 13:46:59 GMT","ledger":6315592},"comparison":{"poolEstimate":"41.5347164","bestDirect":"41.5347164","bestReturned":"41.5347164","directMinusPoolUnits":0}},{"quantity":100,"paths":[{"source_asset_type":"credit_alphanum12","source_asset_code":"FLUTTER","source_asset_issuer":"GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H","source_amount":"100.0000000","destination_asset_type":"native","destination_amount":"71.1938629","path":[]}],"source":{"url":"https://horizon-testnet.stellar.org/paths/strict-send?source_asset_type=credit_alphanum12&source_asset_code=FLUTTER&source_asset_issuer=GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H&source_amount=100&destination_assets=native","date":"Fri, 18 Dec 2026 13:46:59 GMT","ledger":6315592},"comparison":{"poolEstimate":"71.1938629","bestDirect":"71.1938629","bestReturned":"71.1938629","directMinusPoolUnits":0}},{"quantity":200,"paths":[{"source_asset_type":"credit_alphanum12","source_asset_code":"FLUTTER","source_asset_issuer":"GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H","source_amount":"200.0000000","destination_asset_type":"native","destination_amount":"110.7283675","path":[]}],"source":{"url":"https://horizon-testnet.stellar.org/paths/strict-send?source_asset_type=credit_alphanum12&source_asset_code=FLUTTER&source_asset_issuer=GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H&source_amount=200&destination_assets=native","date":"Fri, 18 Dec 2026 13:47:00 GMT","ledger":6315592},"comparison":{"poolEstimate":"110.7283675","bestDirect":"110.7283675","bestReturned":"110.7283675","directMinusPoolUnits":0}}]}]};
+const Replay={"network":"testnet","method":"Prior pool effect + strict-send path payment + post-trade effect","trades":[{"operationId":"27054686192295937","hash":"d6a543e6572e7d9258ed2c492fdb80dd7f0be72fb6c35a01b8082e730b30cea1","ledger":6299160,"closedAt":"2026-12-17T14:57:34Z","ledgerHash":"85459e1ef0d8d44e374e3e88faf07ef97f2e092ce4f74cc31cbd4ae30b143455","transactionUrl":"https://horizon-testnet.stellar.org/transactions/d6a543e6572e7d9258ed2c492fdb80dd7f0be72fb6c35a01b8082e730b30cea1","operationUrl":"https://horizon-testnet.stellar.org/operations/27054686192295937?join=transactions","effectsUrl":"https://horizon-testnet.stellar.org/operations/27054686192295937/effects?limit=200","priorEffectsUrl":"https://horizon-testnet.stellar.org/liquidity_pools/e43ad412e5b2cdaac9fc110e3273617b11494f60907c0ad6c94a29a87ddee10d/effects?order=desc&cursor=27054686192295937-1&limit=10","ledgerUrl":"https://horizon-testnet.stellar.org/ledgers/6299160","pool":"e43ad412e5b2cdaac9fc110e3273617b11494f60907c0ad6c94a29a87ddee10d","poolUrl":"https://horizon-testnet.stellar.org/liquidity_pools/e43ad412e5b2cdaac9fc110e3273617b11494f60907c0ad6c94a29a87ddee10d","previousEffect":"26980421912764417-3","currentEffect":"27054686192295937-3","assetIn":"XLM","assetOut":"USD:GBGGCOWWKUDEUX5FJZZZFSMXTNOJVHFMXWV7YJMQ7C76EPMQH7MGZ3FD","amountIn":"20.0000000","amountOut":"1.9739682","destinationMin":"1.9660723","modelOut":"1.9739682","before":{"in":"2000.3559240","out":"200.0000000"},"after":{"in":"2020.3559240","out":"198.0260318"},"feeBps":30,"route":"direct","transactionFeeXlm":"0.0000100","operationCount":1,"exact":true},{"operationId":"27054690487279617","hash":"b74dc54c3cf4d4e31766604f96f8877c8e584d2b402942e423447591ed3478dc","ledger":6299161,"closedAt":"2026-12-17T14:57:39Z","ledgerHash":"526cb7343586ca2cc299ad60975ff9b1156ab65bca8c75d11d1a692035bdd0d2","transactionUrl":"https://horizon-testnet.stellar.org/transactions/b74dc54c3cf4d4e31766604f96f8877c8e584d2b402942e423447591ed3478dc","operationUrl":"https://horizon-testnet.stellar.org/operations/27054690487279617?join=transactions","effectsUrl":"https://horizon-testnet.stellar.org/operations/27054690487279617/effects?limit=200","priorEffectsUrl":"https://horizon-testnet.stellar.org/liquidity_pools/e43ad412e5b2cdaac9fc110e3273617b11494f60907c0ad6c94a29a87ddee10d/effects?order=desc&cursor=27054690487279617-1&limit=10","ledgerUrl":"https://horizon-testnet.stellar.org/ledgers/6299161","pool":"e43ad412e5b2cdaac9fc110e3273617b11494f60907c0ad6c94a29a87ddee10d","poolUrl":"https://horizon-testnet.stellar.org/liquidity_pools/e43ad412e5b2cdaac9fc110e3273617b11494f60907c0ad6c94a29a87ddee10d","previousEffect":"27054686192295937-3","currentEffect":"27054690487279617-3","assetIn":"USD:GBGGCOWWKUDEUX5FJZZZFSMXTNOJVHFMXWV7YJMQ7C76EPMQH7MGZ3FD","assetOut":"XLM","amountIn":"1.9739682","amountOut":"19.8813586","destinationMin":"19.8018331","modelOut":"19.8813586","before":{"in":"198.0260318","out":"2020.3559240"},"after":{"in":"200.0000000","out":"2000.4745654"},"feeBps":30,"route":"direct","transactionFeeXlm":"0.0000100","operationCount":1,"exact":true},{"operationId":"27124569605193730","hash":"e79c8df808be0f835125b7c7e43c044d7590a9f332bdd82baf771e15ec291ad9","ledger":6315431,"closedAt":"2026-12-18T13:33:30Z","ledgerHash":"c6f497e5747ebc2dcef56c2e58bd4ff63fb2844cbc3f8caa9addb610ef3e1561","transactionUrl":"https://horizon-testnet.stellar.org/transactions/e79c8df808be0f835125b7c7e43c044d7590a9f332bdd82baf771e15ec291ad9","operationUrl":"https://horizon-testnet.stellar.org/operations/27124569605193730?join=transactions","effectsUrl":"https://horizon-testnet.stellar.org/operations/27124569605193730/effects?limit=200","priorEffectsUrl":"https://horizon-testnet.stellar.org/liquidity_pools/c406f70933f7ce6a3f79c78289477a7b448eeb0a12780a8b29162d99a43ff774/effects?order=desc&cursor=27124569605193730-1&limit=10","ledgerUrl":"https://horizon-testnet.stellar.org/ledgers/6315431","pool":"c406f70933f7ce6a3f79c78289477a7b448eeb0a12780a8b29162d99a43ff774","poolUrl":"https://horizon-testnet.stellar.org/liquidity_pools/c406f70933f7ce6a3f79c78289477a7b448eeb0a12780a8b29162d99a43ff774","previousEffect":"27124556720263170-3","currentEffect":"27124569605193730-3","assetIn":"XLM","assetOut":"SCOPE:GAX5KWYRFOIAL55HDI5H7TOIKHGHG6LMUS33VLKAB7Y7LGD3KEQMQ736","amountIn":"5.0000000","amountOut":"19722.8150232","destinationMin":"19525.5868729","modelOut":"19722.8150232","before":{"in":"5025.0000000","out":"19900795.1303192"},"after":{"in":"5030.0000000","out":"19881072.3152960"},"feeBps":30,"route":"direct","transactionFeeXlm":"0.0000200","operationCount":2,"exact":true}],"roundTrip":{"inputXlm":"20.0000000","grossReturnXlm":"19.8813586","networkFeesXlm":"0.0000200","netReturnXlm":"19.8813386","shortfallXlm":"0.1186614","elapsedSeconds":5}};
+const Proofs={"address":"GABDPVLHIMT5SCX3FHR4TOEBYHRZIMMU4JUGDRVMI4PKJD4RGWBESZRW","transactions":[{"hash":"1fc582082012310c735315d5a2425e302610441951111119c3f8765b50f0633a","url":"https://horizon-testnet.stellar.org/transactions/1fc582082012310c735315d5a2425e302610441951111119c3f8765b50f0633a"},{"hash":"7ce5931c81c248cddfc4a3248cdfb0743df733b331ac2abcd503bc65031b299d","url":"https://horizon-testnet.stellar.org/transactions/7ce5931c81c248cddfc4a3248cdfb0743df733b331ac2abcd503bc65031b299d"}]};
+const Published=[{"hash":"1fc582082012310c735315d5a2425e302610441951111119c3f8765b50f0633a","created_at":"2026-12-18T14:32:25Z","ledger":6316138,"fee_charged":"100","source_account":"GABDPVLHIMT5SCX3FHR4TOEBYHRZIMMU4JUGDRVMI4PKJD4RGWBESZRW","source_account_sequence":"27127142290554881","envelope_xdr":"AAAAAgAAAAACN9VnQyfZCvsp48m4gcHjlDGU4mhhxqxHHqSPkTWCSQAAA+gAYF/+AAAAAQAAAAEAAAAAAAAAAAAAAABrJUUbAAAAAAAAAAEAAAAAAAAACgAAABBFeGl0TGVuczp2MTpwYXNzAAAAAQAAACCizrTh94T6k4hZL9B0oX9zg1GzFaAMVJ8tf1SpIAJt6gAAAAAAAAABkTWCSQAAAEC623XYoDQzZ8Ta+T3P5XbZ/3PdKmmqPk5UzgeHTy2SLIIuHb5jvE3pGr19KoKnjA6dELsIqTFgWJ9GVMO0KdIC","result_xdr":"AAAAAAAAAGQAAAAAAAAAAQAAAAAAAAAKAAAAAAAAAAA=","successful":true,"operation_count":1},{"hash":"7ce5931c81c248cddfc4a3248cdfb0743df733b331ac2abcd503bc65031b299d","created_at":"2026-12-18T14:32:45Z","ledger":6316142,"fee_charged":"100","source_account":"GABDPVLHIMT5SCX3FHR4TOEBYHRZIMMU4JUGDRVMI4PKJD4RGWBESZRW","source_account_sequence":"27127142290554882","envelope_xdr":"AAAAAgAAAAACN9VnQyfZCvsp48m4gcHjlDGU4mhhxqxHHqSPkTWCSQAAA+gAYF/+AAAAAgAAAAEAAAAAAAAAAAAAAABrJUUvAAAAAAAAAAEAAAAAAAAACgAAABBFeGl0TGVuczp2MTpmYWlsAAAAAQAAACDK0d0jYPVXsaoABVy7n6MLol89SZncrpTSi0gZ4HNK9wAAAAAAAAABkTWCSQAAAEBOTUW7LvdZccaCYxVHHxbZV4aYd/nc+IxYCVGX7FEKv9IjIgdi70w/C4mrWxkyEuPfyMS2dE7Gz8i5PxCkwh0A","result_xdr":"AAAAAAAAAGQAAAAAAAAAAQAAAAAAAAAKAAAAAAAAAAA=","successful":true,"operation_count":1}];
+/* Pool math: atomic units, 7 decimal places. No DOM, I/O or wallet. */
+(() => {
+  'use strict';
+  const UNIT = 10000000n;
+  const MAX = (1n << 63n) - 1n;
+  const BPS = 10000n;
+  function units(s) {
+    if (typeof s !== 'string' || !/^(?:0|[1-9][0-9]{0,11})(?:\.[0-9]{1,7})?$/.test(s)) throw Error('DECIMAL');
+    const [whole, fraction=''] = s.split('.');
+    const n = BigInt(whole)*UNIT + BigInt(fraction.padEnd(7,'0'));
+    if (n>MAX) throw Error('OVERFLOW');
+    return n;
+  }
+  function decimal(n) {
+    if (typeof n !== 'bigint' || n<0n) throw Error('UNITS');
+    return (n/UNIT)+'.'+String(n%UNIT).padStart(7,'0');
+  }
+  function checkInteger(n,min,max) {
+    if (!Number.isSafeInteger(n) || n<min || n>max) throw Error('RANGE');
+  }
+  function createPool(pool) {
+    const x=units(pool.reserveIn), y=units(pool.reserveOut);
+    if (!x || !y || pool.feeBp!==30) throw Error('INVALID_POOL');
+    const f=BPS-BigInt(pool.feeBp);
+    // Proportional shock: both reserves scaled by the same fraction.
+    // Keep virtual reserves rational until the final round-down.
+    function output(q, removedBp=0) {
+      checkInteger(removedBp,0,10000);
+      if (typeof q!=='bigint' || q<=0n || q>MAX) throw Error('QUANTITY');
+      const kept=BPS-BigInt(removedBp);
+      if (q+((x*kept+BPS-1n)/BPS)>MAX) throw Error('OVERFLOW');
+      return y*kept*q*f / (x*kept*BPS + q*f*BPS);
+    }
+    function minimum(q, discount) {
+      if (typeof q!=='bigint' || q<=0n || q>MAX) throw Error('QUANTITY');
+      checkInteger(discount,1,90);
+      const n=y*q*BigInt(100-discount);
+      return (n+x*100n-1n)/(x*100n);
+    }
+    // Largest number of basis points that can leave and still clear the original floor.
+    function breakpoint(q,discount) {
+      const min=minimum(q,discount);
+      if(output(q,0)<min) return null;
+      let a=0, b=10000;
+      while(b-a>1) {
+        const m=(a+b)>>1;
+        if(output(q,m)>=min) a=m;
+        else b=m;
+      }
+      return a;
+    }
+    // The archive uses equal reserves. Only return a whole-token cap where
+    // the floor per whole token is exactly representable in atomic units.
+    function wholeCap(removedBp,discount) {
+      checkInteger(removedBp,0,10000);
+      checkInteger(discount,1,90);
+      if (y*UNIT*BigInt(100-discount)%(x*100n)) return null;
+      const kept=BPS-BigInt(removedBp);
+      const tolerance=BigInt(100-discount);
+      const cap=x*kept*(100n*f-tolerance*BPS)/(BPS*f*tolerance*UNIT);
+      const overflowCap=(MAX-((x*kept+BPS-1n)/BPS))/UNIT;
+      return Number(cap<overflowCap ? cap : overflowCap);
+    }
+    return Object.freeze({output,minimum,breakpoint,wholeCap});
+  }
+  function assess(pool,quantity,loss,discount) {
+    checkInteger(loss,0,90);
+    return assessAtBp(pool,quantity,loss*100,discount);
+  }
+  function assessAtBp(pool,quantity,removedBp,discount) {
+    checkInteger(quantity,1,200);
+    checkInteger(removedBp,0,9000);
+    const model=createPool(pool), q=BigInt(quantity)*UNIT;
+    const min=model.minimum(q,discount), got=model.output(q,removedBp);
+    return {
+      code:pool.code,issuer:pool.issuer,poolId:pool.id,quantity,withdrawalPct:removedBp/100,
+      tolerancePct:discount,feeBp:pool.feeBp,outputXlm:decimal(got),minimumXlm:decimal(min),
+      maxWholeTokens:model.wholeCap(removedBp,discount),
+      maxTotalWithdrawalBp:model.breakpoint(q,discount),meetsFloor:got>=min
+    };
+  }
+  globalThis.ExitCore=Object.freeze({UNIT,units,decimal,createPool,assess,assessAtBp});
+})();
+
+/* Stellar classic issued assets only. Pure functions, no network or signer. */
+(() => {
+  'use strict';
+  const base32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const scale = 10000000n;
+  const maxAmount = (1n << 63n) - 1n;
+
+  // SEP-23. Only a public Ed25519 account ID (G...) is accepted here.
+  // This checks formatting and transmission errors, not account ownership.
+  function isAccountId(value) {
+    if (typeof value !== 'string' || value.length !== 56 || value[0] !== 'G') return false;
+    const bytes = new Uint8Array(35);
+    let offset = 0, pending = 0, bits = 0;
+    for (const ch of value) {
+      const digit = base32.indexOf(ch);
+      if (digit < 0) return false;
+      pending = (pending << 5) | digit;
+      bits += 5;
+      if (bits >= 8) {
+        bits -= 8;
+        bytes[offset++] = pending >>> bits;
+        pending &= (1 << bits) - 1;
+      }
+    }
+    if (bytes[0] !== (6 << 3)) return false;
+    // CRC16-XModem over version + key, recorded little-endian.
+    let crc = 0;
+    for (let i = 0; i < 33; i++) {
+      crc ^= bytes[i] << 8;
+      for (let j = 0; j < 8; j++) {
+        crc = ((crc << 1) ^ ((crc & 0x8000) ? 0x1021 : 0)) & 0xffff;
+      }
+    }
+    return crc === (bytes[33] | (bytes[34] << 8));
+  }
+
+  function accountId(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const id = raw.account_id === undefined ? raw.id : raw.account_id;
+    if (raw.id !== undefined && raw.id !== id) return null;
+    return isAccountId(id) ? id : null;
+  }
+
+  function parseAmount(text) {
+    if (typeof text !== 'string' || !/^(?:0|[1-9]\d{0,11})(?:\.\d{1,7})?$/.test(text)) return null;
+    const [whole, fraction = ''] = text.split('.');
+    const units = BigInt(whole) * scale + BigInt(fraction.padEnd(7, '0'));
+    return units <= maxAmount ? units : null;
+  }
+
+  function decimal(units) {
+    return String(units / scale) + '.' + String(units % scale).padStart(7, '0');
+  }
+
+  const flag = x => typeof x === 'boolean' ? x : null;
+  const validCode = x => typeof x === 'string' && /^[A-Za-z0-9]{1,12}$/.test(x);
+  const assetType = code => code.length <= 4 ? 'credit_alphanum4' : 'credit_alphanum12';
+
+  function inspect(issuerAccount, holderAccount, asset) {
+    const result = {
+      issuerStatus: 'unknown',
+      rights: {revocable: null, clawback: null, required: null, immutable: null},
+      holder: holderAccount == null ? 'unverified' : 'unknown',
+      spendable: null,
+      clawbackEnabled: null
+    };
+    if (!asset || !validCode(asset.code) || !isAccountId(asset.issuer)) return result;
+
+    if (accountId(issuerAccount) === asset.issuer) {
+      const flags = issuerAccount.flags || {};
+      result.rights = {
+        revocable: flag(flags.auth_revocable),
+        clawback: flag(flags.auth_clawback_enabled),
+        required: flag(flags.auth_required),
+        immutable: flag(flags.auth_immutable)
+      };
+      // The protocol requires the revocable flag when issuer clawback is set.
+      if (result.rights.clawback && result.rights.revocable === false) {
+        result.rights.revocable = null;
+      }
+      if (!Object.values(result.rights).includes(null)) result.issuerStatus = 'known';
+    }
+
+    const id = accountId(holderAccount);
+    if (!id || (asset.holder && id !== asset.holder)) return result;
+    if (id === asset.issuer) {
+      result.holder = 'issuer';
+      return result;
+    }
+    // Every existing classic account has at least its native balance.
+    // An empty array indicates incomplete data, not proof of an absent line.
+    if (!Array.isArray(holderAccount.balances) || !holderAccount.balances.length) return result;
+
+    let line = null;
+    for (const item of holderAccount.balances) {
+      if (!item || typeof item !== 'object') return result;
+      if (item.asset_type === 'native' || item.asset_type === 'liquidity_pool_shares') {
+        if (item.asset_code != null || item.asset_issuer != null) return result;
+        continue;
+      }
+      if (!validCode(item.asset_code) || item.asset_type !== assetType(item.asset_code) ||
+          !isAccountId(item.asset_issuer)) return result;
+      if (item.asset_code !== asset.code || item.asset_issuer !== asset.issuer) continue;
+      if (line) return result;  // Two entries for one trustline are ambiguous.
+      line = item;
+    }
+    if (!line) {
+      result.holder = 'no_line';
+      result.spendable = decimal(0n);
+      return result;
+    }
+
+    // Issuer defaults do not prove the clawback rights on an existing line.
+    result.clawbackEnabled = flag(line.is_clawback_enabled);
+    if (flag(line.is_authorized) === null) return result;
+    if (!line.is_authorized) {
+      const maintain = flag(line.is_authorized_to_maintain_liabilities);
+      if (maintain === null) return result;
+      result.holder = maintain ? 'limited' : 'frozen';
+      result.spendable = decimal(0n);
+      return result;
+    }
+
+    // Horizon can report BOTH booleans true for fully authorized lines.
+    result.holder = 'authorized';
+    const balance = parseAmount(line.balance);
+    const locked = parseAmount(line.selling_liabilities);
+    if (balance === null || locked === null || locked > balance ||
+        result.issuerStatus !== 'known') return result;
+    // Buying liabilities consume credit headroom, not the available inventory.
+    // Reject internally impossible snapshots rather than imply sufficient funds.
+    const limit = line.limit === undefined ? maxAmount : parseAmount(line.limit);
+    const buying = line.buying_liabilities === undefined ? 0n : parseAmount(line.buying_liabilities);
+    if (limit === null || buying === null || balance + buying > limit) return result;
+    result.spendable = decimal(balance - locked);
+    return result;
+  }
+
+  globalThis.ExitRisk = Object.freeze({isAccountId, inspect});
+})();
+
+/* All network reads are opt-in. The user supplies a classic asset, never a URL. */
+(() => {
+  'use strict';
+  const base='https://horizon-testnet.stellar.org/';
+  const {units,decimal,createPool}=globalThis.ExitCore;
+  const {isAccountId,inspect}=globalThis.ExitRisk;
+  const fail=reason=>{throw Error(reason)};
+  const typeOfCode=code=>code.length<=4?'credit_alphanum4':'credit_alphanum12';
+  const isHash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
+  const isLedger=value=>Number.isSafeInteger(value)&&value>=1&&value<=0xffffffff;
+  function validate(args){
+    if (!args||typeof args.code!=='string'||!/^[a-zA-Z0-9]{1,12}$/.test(args.code)||!isAccountId(args.issuer)||
+        (args.holder!=null&&args.holder!==''&&!isAccountId(args.holder))) fail('INPUT');
+    if (!units(args.amount)) fail('QUANTITY');
+    if (!Number.isInteger(args.loss)||args.loss<0||args.loss>90) fail('INPUT');
+  }
+  async function get(route,signal){
+    const res=await fetch(base+route,{method:'GET',credentials:'omit',cache:'no-store',
+      redirect:'error',referrerPolicy:'no-referrer',signal});
+    if(!res.ok) fail('HTTP '+res.status);
+    const header=res.headers.get('latest-ledger');
+    if(typeof header!=='string'||!/^[1-9]\d{0,9}$/.test(header)||!isLedger(Number(header))) fail('LEDGER');
+    const ledger=Number(header);
+    return {ledger,data:await res.json()};
+  }
+  function paths(data,asset,q,sell){
+    const rows=data?._embedded?.records;
+    if(!Array.isArray(rows)) fail('BAD_DATA');
+    const left=sell?'source':'destination',right=sell?'destination':'source';
+    return rows.map(p=>{
+      if(!p||p[left+'_asset_type']!==typeOfCode(asset.code)||p[right+'_asset_issuer']!=null||p[right+'_asset_code']!=null||p[left+'_asset_code']!==asset.code||p[left+'_asset_issuer']!==asset.issuer||
+        p[right+'_asset_type']!=='native'||units(p[left+'_amount'])!==q||!Array.isArray(p.path)||
+        !units(p[right+'_amount'])||p.path.length>5)fail('BAD_DATA');
+      const via=p.path.map(a=>{
+        if(!a)fail('BAD_DATA');
+        if(a.asset_type==='native'&&a.asset_code==null&&a.asset_issuer==null)return 'XLM';
+        if(typeof a.asset_code!=='string'||a.asset_type!==typeOfCode(a.asset_code)||!isAccountId(a.asset_issuer)||!/^[a-zA-Z0-9]{1,12}$/.test(a.asset_code))fail('BAD_DATA');
+        return a.asset_code+':'+a.asset_issuer;
+      });
+      return {xlm:p[right+'_amount'],via};
+    }).sort((a,b)=>{
+      const x=units(a.xlm),y=units(b.xlm);
+      return (x===y?0:x>y?1:-1)*(sell?-1:1);
+    });
+  }
+  function marketPool(data,asset){
+    const rows=data?._embedded?.records;
+    if(!Array.isArray(rows))fail('BAD_DATA');
+    const name=asset.code+':'+asset.issuer;
+    const matches=rows.filter(r=>r?.type==='constant_product'&&r.fee_bp===30&&
+      Array.isArray(r.reserves)&&r.reserves.length===2&&r.reserves.some(v=>v?.asset===name)&&r.reserves.some(v=>v?.asset==='native'));
+    if(!matches.length)return null;
+    if(matches.length!==1||!isHash(matches[0].id))fail('BAD_DATA');
+    const r=matches[0];
+    const x=r.reserves.find(v=>v.asset===name).amount,y=r.reserves.find(v=>v.asset==='native').amount;
+    if(!units(x)||!units(y))return null;
+    return {code:asset.code,issuer:asset.issuer,id:r.id,feeBp:r.fee_bp,reserveIn:x,reserveOut:y};
+  }
+  function combine(records,args){
+    validate(args);
+    if(!Array.isArray(records)||records.length!==(args.holder?5:4))fail('BAD_DATA');
+    const [issuer,book,sale,buy,holder]=records;
+    if(!issuer||!book||!sale||!buy||!!args.holder!==!!holder)fail('BAD_DATA');
+    if(!isLedger(issuer.ledger)||records.some(r=>r.ledger!==issuer.ledger))fail('SKEW');
+    const matches=(a,id)=>a?.account_id===id&&(a.id===undefined||a.id===id);
+    if(!matches(issuer.data,args.issuer)||(holder&&!matches(holder.data,args.holder)))fail('IDENTITY');
+    // An object can be older than the snapshot, never newer.
+    function checkRevision(row){
+      const rev=row?.last_modified_ledger;
+      if(rev!==undefined&&(!isLedger(rev)||rev>issuer.ledger))fail('SKEW');
+    }
+    checkRevision(issuer.data);
+    checkRevision(holder?.data);
+    if(Array.isArray(holder?.data.balances))holder.data.balances.forEach(checkRevision);
+    if(Array.isArray(book.data?._embedded?.records))book.data._embedded.records.forEach(checkRevision);
+    const q=units(args.amount);
+    const pool=marketPool(book.data,args);
+    const risk=inspect(issuer.data,holder?.data,args);
+    const sellPaths=paths(sale.data,args,q,true),buyPaths=paths(buy.data,args,q,false);
+    const model=pool&&createPool(pool);
+    return {
+      network:'testnet',source:'Horizon',ledger:issuer.ledger,code:args.code,issuer:args.issuer,quantity:decimal(q),
+      risk,holderCoverage:risk.holder==='authorized'&&risk.spendable!==null?
+        (units(risk.spendable)>=q?'sufficient':'insufficient'):'unverified',
+      sellPaths,buyPaths,pool,withdrawalPct:args.loss,
+      poolOnlyXlm:model?decimal(model.output(q)):null,
+      stressedPoolXlm:model?decimal(model.output(q,args.loss*100)):null,
+      scope:'Market quotes are independent. No execution, no future exit guarantee. Excludes network fees.'
+    };
+  }
+  function urls(args){
+    validate(args);
+    const {issuer,holder,amount,code}=args;
+    const type=code.length<=4?'credit_alphanum4':'credit_alphanum12';
+    const routes=['accounts/'+issuer,'liquidity_pools?reserves='+encodeURIComponent('native,'+code+':'+issuer),
+      'paths/strict-send?'+new URLSearchParams({source_asset_type:type,source_asset_code:code,
+        source_asset_issuer:issuer,source_amount:amount,destination_assets:'native'}),
+      'paths/strict-receive?'+new URLSearchParams({destination_asset_type:type,destination_asset_code:code,
+        destination_asset_issuer:issuer,destination_amount:amount,source_assets:'native'})];
+    if(holder) routes.push('accounts/'+holder);
+    return routes;
+  }
+  async function query(input,signal){
+    // Pair posted form values with their own responses even if the caller edits them.
+    const args={...input};
+    const routes=urls(args);
+    for(let i=0;i<3;i++){
+      signal?.throwIfAborted?.();
+      const rows=await Promise.all(routes.map(r=>get(r,signal)));
+      if(rows.every(r=>r.ledger===rows[0].ledger)){
+        const result=combine(rows,args);
+        const res=await fetch(base+'ledgers/'+result.ledger,{signal,credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer'});
+        if(!res.ok)fail('HTTP '+res.status);
+        const chain=await res.json();
+        signal?.throwIfAborted?.();
+        if(chain?.sequence!==result.ledger||typeof chain.closed_at!=='string'||
+           !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/.test(chain.closed_at)||
+           !isHash(chain.hash))fail('BAD_DATA');
+        const closed=Date.parse(chain.closed_at);
+        if(!Number.isFinite(closed)||new Date(closed).toISOString().slice(0,19)!==chain.closed_at.slice(0,19))fail('BAD_DATA');
+        // A stalled indexer can return fully consistent yet stale observations.
+        // Apply this freshness gate only on new network reads, never on archives.
+        const age=Date.now()-closed;
+        if(age>60000||age< -15000)fail('STALE');
+        return {...result,closedAt:chain.closed_at,hash:chain.hash};
+      }
+      if(i<2)await new Promise(r=>setTimeout(r,350));
+    }
+    fail('SKEW');
+  }
+  globalThis.ExitLive=Object.freeze({query,urls,combine,base});
+})();
+
+/* A reproducible description of a wallet preview. No account data or network writes. */
+(() => {
+  'use strict';
+  const {createPool,assessAtBp,UNIT,units,decimal}=globalThis.ExitCore;
+  function preview(pool,q,bp,tol){
+    const sale=assessAtBp(pool,q,bp,tol);
+    const small=createPool(pool).output(UNIT,bp);
+    const scaled=small*BigInt(q), full=units(sale.outputXlm), floor=units(sale.minimumXlm);
+    const delta=scaled-full;
+    return { ...sale, singleUnitXlm:decimal(small), extrapolatedXlm:decimal(scaled),
+      excessXlm:(delta<0n?'-':'')+decimal(delta<0n?-delta:delta),
+      misleadingPass:scaled>=floor && full<floor, tradeAuthorized:false };
+  }
+  function statement(archive,bp){
+    if(archive.network!=='testnet'||!Number.isInteger(archive.ledger)||!/^([a-f0-9]{64})$/.test(archive.hash))throw Error('ARCHIVE');
+    const pool=archive.pools[0];
+    const report=preview(pool,100,bp,20);
+    if(!/^([a-f0-9]{64})$/.test(report.poolId)||!/^G[A-Z2-7]{55}$/.test(report.issuer)||report.code!=='FLUTTER')throw Error('ASSET');
+    return JSON.stringify({schema:'exit-lens/receipt-v1',network:'testnet',ledger:archive.ledger,
+      ledgerHash:archive.hash, model:'single-pool-proportional-withdrawal',
+      reserveIn:pool.reserveIn,reserveOut:pool.reserveOut,removedBp:bp,networkFeesIncluded:false,
+      result:report})+'\n';
+  }
+  function validate(rows,descriptor,b64){
+    const ops=rows?._embedded?.records;
+    if(!Array.isArray(ops)||ops.length!==1)return false;
+    const o=ops[0];
+    return !!o && o.type==='manage_data' && o.transaction_successful===true &&
+      o.transaction_hash===descriptor.hash && o.source_account===descriptor.account &&
+      o.name===descriptor.name && o.value===b64;
+  }
+  globalThis.ExitReceipt=Object.freeze({preview,statement,validate});
+})();
+
+/* Read-only verifier for exactly these two V1 ManageData envelopes.
+   Signature + hash authenticate the transaction contents, not ledger inclusion.
+   The observed ledger, time and result are archival consistency checks only. */
+(() => {
+  'use strict';
+  const utf8 = new TextEncoder();
+  const testnet = 'Test SDF Network ; September 2015';
+  const expected = [
+    ['pass', '1fc582082012310c735315d5a2425e302610441951111119c3f8765b50f0633a', 6316138, '2026-12-18T14:32:25Z'],
+    ['fail', '7ce5931c81c248cddfc4a3248cdfb0743df733b331ac2abcd503bc65031b299d', 6316142, '2026-12-18T14:32:45Z']
+  ];
+  function check(condition) { if (!condition) throw Error('INVALID_ATTESTATION'); }
+  const hash = async bytes => new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',bytes));
+  const hex = bytes => Array.from(bytes, b=>b.toString(16).padStart(2,'0')).join('');
+  function bytes(s,length) {
+    check(typeof s === 'string' && s.length === 4*Math.ceil(length/3));
+    const binary = atob(s);
+    check(binary.length === length && btoa(binary) === s);
+    return Uint8Array.from(binary, c=>c.charCodeAt(0));
+  }
+  function strKey(pub) {
+    const raw = Uint8Array.of(48,...pub);
+    let crc = 0;
+    for (const byte of raw) {
+      crc ^= byte << 8;
+      for (let i=0;i<8;i++) crc=((crc<<1) ^ (crc&0x8000 ? 0x1021 : 0)) & 65535;
+    }
+    let out='', bits=0, buf=0;
+    for (const b of [...raw,crc&255,crc>>8]) {
+      buf=(buf<<8)|b; bits+=8;
+      while(bits>=5) { bits-=5; out+='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'[(buf>>>bits)&31]; }
+    }
+    return out;
+  }
+  async function verify(rows,manifest,rawReports) {
+    check([rows,manifest?.transactions,rawReports].every(a=>Array.isArray(a) && a.length===2));
+    check(globalThis.crypto?.subtle && manifest.transactions[0].hash !== manifest.transactions[1].hash);
+    const networkId = await hash(utf8.encode(testnet));
+    let previous;
+    for(const [i,[kind,id,ledger,created]] of expected.entries()) {
+      const row=rows[i], ref=manifest.transactions[i], raw=rawReports[i];
+      check(id===ref.hash && ref.url==='https://horizon-testnet.stellar.org/transactions/'+id);
+      check(row.hash===id && row.ledger===ledger && row.created_at===created && row.successful===true &&
+        row.operation_count===1 && row.source_account===manifest.address && row.fee_charged==='100');
+      check([manifest.network,row.network].every(n=>n===undefined||n==='testnet'));
+      check(typeof raw==='string' && JSON.parse(raw).network==='testnet');
+      const x=bytes(row.envelope_xdr,228), view=new DataView(x.buffer);
+      const n=k=>view.getUint32(k,false), q=k=>view.getBigUint64(k,false);
+      const pub=x.slice(8,40);
+      // Envelope type, unmuxed account, fee, signed sequence, time bounds, no memo.
+      check(n(0)===2 && n(4)===0 && strKey(pub)===manifest.address && n(40)===1000);
+      check(String(q(44))===row.source_account_sequence && (i===0||q(44)===previous+1n));
+      previous=q(44);
+      check(n(52)===1 && q(56)===0n && q(64)>=BigInt(Date.parse(created)/1000) && n(72)===0);
+      // Single source-inherited ManageData, 16-byte name, 32-byte value, no extensions.
+      check(n(76)===1 && n(80)===0 && n(84)===10 && n(88)===16 && n(108)===1 &&
+        n(112)===32 && n(148)===0 && String.fromCharCode(...x.slice(92,108))==='ExitLens:v1:'+kind);
+      check(hex(x.slice(116,148))===hex(await hash(utf8.encode(raw))));
+      check(n(152)===1 && n(156)===n(36) && n(160)===64);
+      const digest=await hash(Uint8Array.of(...networkId,...x.slice(0,152)));
+      check(hex(digest)===id);
+      const key=await globalThis.crypto.subtle.importKey('raw',pub,'Ed25519',false,['verify']);
+      check(await globalThis.crypto.subtle.verify('Ed25519',key,x.slice(164),digest));
+      // TransactionResult: 100 stroops, txSUCCESS, one opINNER / MANAGE_DATA_SUCCESS.
+      const res=new DataView(bytes(row.result_xdr,32).buffer);
+      check([0,100,0,1,0,10,0,0].every((v,k)=>res.getUint32(4*k,false)===v));
+    }
+    return true;
+  }
+  globalThis.ExitOffline=Object.freeze({verify});
+})();
+
+/* Counterfactual replay. No transaction, account data or network access.
+ * All returns are gross of network fees, as is the recorded destination minimum.
+ */
+(() => {
+  'use strict';
+  const { units, decimal, createPool } = globalThis.ExitCore;
+  const MAX = (1n << 63n) - 1n;
+  const pool = (x, y) => createPool({ reserveIn: decimal(x), reserveOut: decimal(y), feeBp: 30 });
+  function verify(ok) {
+    if (!ok) throw Error('REPLAY');
+  }
+
+  function checkLeg(t) {
+    verify(t?.route === 'direct' && t.feeBps === 30 && t.before && t.after);
+    const x = units(t.before.in), y = units(t.before.out);
+    const q = units(t.amountIn), received = units(t.amountOut), min = units(t.destinationMin);
+    verify(min > 0n && received >= min && pool(x, y).output(q) === received);
+    verify(x + q === units(t.after.in) && y - received === units(t.after.out));
+    return { x, y, q, received, min };
+  }
+
+  function run(replay, priorSale) {
+    verify(replay?.network === 'testnet' && Array.isArray(replay.trades));
+    const [buy, sell] = replay.trades;
+    const entry = checkLeg(buy);
+    const { x, y, q, received, min } = checkLeg(sell);
+    verify(/^[a-f0-9]{64}$/.test(buy.pool) && sell.pool === buy.pool);
+    verify(buy.assetIn === 'XLM' && sell.assetOut === 'XLM' && sell.assetIn === buy.assetOut &&
+           /^USD:G[A-Z2-7]{55}$/.test(sell.assetIn));
+    verify(Number.isSafeInteger(buy.ledger) && Number.isSafeInteger(sell.ledger) &&
+           sell.ledger > buy.ledger && buy.currentEffect && buy.currentEffect === sell.previousEffect);
+    verify(q === entry.received && x === entry.y - entry.received && y === entry.x + entry.q);
+
+    const prior = units(priorSale);
+    const room = MAX - x - q;
+    if (prior > room) throw Error('OVERFLOW');
+    const beforeExit = pool(x, y);
+    function exitAfter(n) {
+      if (n === 0n) return received;
+      const paid = beforeExit.output(n);
+      // A dust sale with no proceeds could not create a new market state.
+      if (paid === 0n) return received;
+      // The entire input stays in the pool, including the swap fee.
+      return pool(x + n, y - paid).output(q);
+    }
+    if (prior && !beforeExit.output(prior)) throw Error('DUST');
+
+    // With increasing intervening sales, x rises and y never rises. The exit
+    // estimate is non-increasing, including plateaus caused by rounding down.
+    let lo = 0n, hi = q < room ? q : room;
+    while (exitAfter(hi) >= min) {
+      if (hi === room) throw Error('NO_BREAKPOINT');
+      lo = hi;
+      hi = 2n * hi < room ? 2n * hi : room;
+    }
+    while (hi - lo > 1n) {
+      const mid = (hi + lo) / 2n;
+      if (exitAfter(mid) >= min) lo = mid;
+      else hi = mid;
+    }
+
+    const output = exitAfter(prior);
+    return {
+      outputXlm: decimal(output), minimumXlm: decimal(min),
+      firstFailTokens: decimal(hi), lastPassTokens: decimal(lo),
+      naiveXlm: decimal(pool(entry.y, entry.x).output(q)),
+      meetsFloor: output >= min, priorSale: decimal(prior)
+    };
+  }
+  globalThis.ExitMargin = Object.freeze({ run });
+})();
+
+
+const $=id=>document.getElementById(id);
+const {units,decimal,UNIT,assessAtBp,createPool}=ExitCore;
+const {base}=ExitLive;
+const [A,B]=Archive.pools;
+const models=Archive.pools.map(createPool);
+const state={q:100,bp:0,tol:20,tab:'stress',lang:location.hash==='#fr'?'fr':'en'};
+let observer, controller, fetched, lastConfig, expiry;
+let priorSale='0.0000000';
+const T=(en,fr)=>state.lang==='fr'?fr:en;
+const esc=text=>String(text).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const short=id=>id.slice(0,5)+'…'+id.slice(-5);
+function fmt(n,d=2){return Number(n).toLocaleString(T('en-US','fr-FR'),{minimumFractionDigits:d,maximumFractionDigits:d})}
+const exact=s=>T(s,s.replace('.',','));
+const bpText=bp=>fmt(bp/100,bp%100===0?0:2)+T('%',' %');
+const external=(url,title)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)} ↗</a>`;
+const kv=(name,value)=>`<div class="between kv"><span>${name}</span><strong>${value}</strong></div>`;
+const flag=v=>v===true?T('Enabled','Activé'):v===false?T('Off','Désactivé'):T('Unknown','Inconnu');
+const chip=(txt,style='')=>`<span class="pill ${style}">${txt}</span>`;
+const button=(id,txt,cls='')=>`<button type="button" class="${cls}" id="${id}">${txt}</button>`;
+const mark=(id,label)=>`<button type="button" id="${id}" class="${state.tab===id?'active':''}" ${state.tab===id?'aria-current="page"':''}>${label}</button>`;
+const archiveUrl=base+'ledgers/'+Archive.ledger;
+const hero=(title,desc,action='')=>`<div class="hero between"><div><h1>${title}</h1><p>${desc}</p></div>${action}</div>`;
+const download=(file,obj)=>{
+  const a=document.createElement('a');
+  const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));
+  a.href=url;a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+function mount(){
+  observer?.disconnect();controller?.abort();controller=null;clearTimeout(expiry);
+  document.documentElement.lang=state.lang;
+  $('head').innerHTML=`<div class="bar"><div class="logo"><i class="symbol"></i>Exit Lens</div>
+    <nav aria-label="${T('Views','Vues')}">${mark('stress',T('Stress test','Simulation'))}${mark('live',T('Live check','Analyse en direct'))}${mark('replay',T('Trade replay','Relecture'))}</nav>
+    <div class="row"><span class="net">Stellar Testnet</span>
+      <div class="lang">${['en','fr'].map(lang=>button(lang,lang.toUpperCase(),lang===state.lang?'active':'')).join('')}</div>
+    </div></div>`;
+  $('foot').innerHTML=`<div>${T('Test assets have no monetary value. Read-only. No wallet connection, signing or trading.','Les actifs de test n’ont aucune valeur monétaire. Lecture seule, sans connexion de portefeuille, signature ni ordre.')}</div>`;
+  for(const id of ['stress','live','replay']) $(id).onclick=()=>{if(id===state.tab)return;state.tab=id;mount()};
+  for(const lang of ['en','fr']) $(lang).onclick=()=>{
+    if(state.lang===lang)return;
+    const values=state.tab==='live'?readForm():null;
+    const opened=$('evidence')?.open, showedProofs=$('proofPanel')?.open;
+    state.lang=lang;mount();
+    if(values)fill(values);
+    if(opened&&$('evidence'))$('evidence').open=true;
+    if(showedProofs&&$('proofPanel'))$('proofPanel').open=true;
+  };
+  if(state.tab==='stress')stress();else if(state.tab==='live')live();else replay();
+}
+function range(id,label,min,max,value,step=1){
+  return `<div><div class="between"><label for="${id}">${label}</label><output id="${id}Out" for="${id}"></output></div><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}">`;
+}
+function setRange(id,value,txt){
+  const r=$(id);r.value=value;
+  r.style.setProperty('--pct',(100*(value-r.min)/(r.max-r.min))+'%');
+  $(id+'Out').textContent=txt;
+  r.setAttribute('aria-valuetext',txt);
+}
+function stress(){
+  $('root').innerHTML=hero(T('Same price. Different exits.','Même prix, deux sorties.'),
+    T('Two FLUTTER assets, two issuers. Both start at 1 XLM per token. Can you sell at your minimum?',
+      'Deux jetons FLUTTER, deux émetteurs. Tous deux valent théoriquement 1 XLM. Quel montant peux-tu récupérer ?'),
+    button('export',T('Export scenario ↓','Exporter le scénario ↓'),'action'))+
+    `<div class="dashboard">
+    <article class="panel chartpanel">
+      <div class="between"><h2>${T('Estimated proceeds','Montant estimé')}</h2><div id="badge"></div></div>
+      <div class="metrics" id="amounts" aria-live="polite"></div>
+      <div class="between plotlabel"><span>${T('XLM received','XLM reçus')}</span><span id="floor" class="dash"></span></div>
+      <div class="plot"><canvas id="graph" role="img"></canvas></div>
+      <div class="plotlabel center">${T('Share of liquidity removed','Part de liquidité retirée')}</div>
+      <div id="outcome" class="callout"></div>
+    </article>
+    <aside class="panel controls">
+      <div class="between"><h2>${T('Exit conditions','Conditions de sortie')}</h2>${button('reset',T('Reset','Réinitialiser'),'link')}</div>
+      ${range('q',T('Tokens to sell','Jetons à vendre'),1,200,state.q)}
+      <div class="choices">${[1,10,50,100,200].map(n=>button('q'+n,n)).join('')}</div></div>
+      <hr>
+      ${range('tol',T('Max. discount from spot','Décote maximale'),1,90,state.tol)}
+      <p class="nudge" id="tolDesc"></p></div>
+      ${range('bp',T('Liquidity removed','Liquidité retirée'),0,9000,state.bp)}
+      <div class="choices">${[0,25,50,75].map(n=>button('b'+n,n+'%')).join('')}</div></div>
+      <div id="reserves" class="reserves"></div>
+      ${button('jump','', 'primary toggle')}
+    </aside>
+    </div>
+    <div class="between actionbar"><span class="small">${T('Archived Testnet data','Données archivées du Testnet')} · ${external(archiveUrl,'#'+Archive.ledger)} · ${Archive.closedAt.replace('T',' ').replace('Z',' UTC')}</span>
+    <span class="small">${T('0.30% pool fee included · Network fees excluded','Frais de pool de 0,30 % inclus · Hors frais réseau')}</span></div>
+    <section class="panel pad wallet" id="wallet" aria-live="polite"></section>
+    ${evidence()}
+    ${receiptPanel()}`;
+  for(const k of ['q','tol','bp']) $(k).oninput=e=>{state[k]=Number(e.target.value);paint()};
+  for(const n of [1,10,50,100,200]) $('q'+n).onclick=()=>{state.q=n;paint()};
+  for(const n of [0,25,50,75]) $('b'+n).onclick=()=>{state.bp=n*100;paint()};
+
+  $('reset').onclick=()=>{Object.assign(state,{q:100,bp:0,tol:20});paint()};
+  bindReceipts();
+  $('raw').onclick=()=>download('exit-lens-horizon.json',Archive);
+  $('export').onclick=()=>download('exit-lens-scenario.json',{
+    schema:'exit-lens/1',network:'testnet',source:'archive',ledger:Archive.ledger,hash:Archive.hash,
+    closedAt:Archive.closedAt,tradeAuthorized:false,
+    model:'Separate constant product pools. Proportional liquidity removal. 30 bp pool fee. No network fee, order book, holder check or routing.',
+    results:scenarios(),observations:Archive.pools.map(p=>({issuer:p.issuer,pool:p.poolRecord,source:p.poolSource}))
+  });
+  const canvas=$('graph');
+  function scrub(e){
+    const ratio=(e.clientX-canvas.getBoundingClientRect().left-36)/(canvas.clientWidth-53);
+    state.bp=Math.max(0,Math.min(9000,Math.round(ratio*9000)));paint();
+  }
+  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);scrub(e)};
+  canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))scrub(e)};
+  observer=new ResizeObserver(()=>draw(scenarios()));observer.observe(canvas.parentElement);paint();
+}
+function scenarios(){return Archive.pools.map(p=>ExitReceipt.preview(p,state.q,state.bp,state.tol))}
+function paint(){
+  const {q,tol,bp}=state,results=scenarios();
+  setRange('q',q,String(q));setRange('tol',tol,bpText(tol*100));setRange('bp',bp,bpText(bp));
+  for (const [prefix,values,val] of [['q',[1,10,50,100,200],q],['b',[0,25,50,75],bp/100]]){
+    for(const n of values){
+      const b=$(prefix+n);b.classList.toggle('active',n===val);b.setAttribute('aria-pressed',String(n===val));
+    }
+  }
+  const floor=fmt(results[0].minimumXlm);
+  $('tolDesc').textContent=T('Require at least ','Minimum de ')+fmt(1-tol/100)+T(' XLM per token.',' XLM par jeton.');
+  $('floor').textContent=T('Minimum ','Minimum ')+floor+' XLM';
+  const recorded=!bp&&A.samples.some(s=>s.quantity===q);
+  $('badge').innerHTML=chip(recorded?T('Archived quote','Devis archivé'):T('Pool simulation','Simulation de pool'));
+  $('amounts').innerHTML=results.map((r,i)=>{
+    const close=Math.abs(Number(r.outputXlm)-Number(r.minimumXlm))<0.01;
+    return `<div class="metric"><div class="row"><i class="dot"></i>Pool ${i?'B':'A'} <span class="mono">${short(r.issuer)}</span></div>
+      <div class="big ${close?'precise':''}">${fmt(r.outputXlm,close?7:q<5?4:2)} <small>XLM</small></div>
+      ${chip(r.meetsFloor?T('Meets minimum','Seuil atteint'):T('Below minimum','Sous le seuil'),r.meetsFloor?'ok':'bad')}
+      <p class="cap">${T('Max. size in whole tokens','Maximum en jetons entiers')} <b>${r.maxWholeTokens}</b></p></div>`;
+  }).join('');
+  $('reserves').innerHTML='<div class="small">'+T('XLM left in each pool','Réserves de XLM restantes')+'</div>'+Archive.pools.map((p,i)=>{
+    const remaining=Number(p.reserveOut)*(1-bp/10000);
+    return '<div class="res"><b>'+(i?'B':'A')+'</b><div><i style="width:'+remaining/5+'%"></i></div><span>'+fmt(remaining,Number.isInteger(remaining)?0:2)+'</span></div>';
+  }).join('');
+  const cut=results[0].maxTotalWithdrawalBp;
+  let desc, action, next;
+  if(cut===null){
+    desc=T('Both pools miss your minimum even at their initial reserves. Reduce the size to test a smaller sale.','Les deux pools sont sous le seuil avant même le retrait. Réduis le nombre de jetons pour tester une vente plus petite.');
+    action=T('Reset the scenario','Revenir au scénario initial'); next=0;
+  }else if(cut>=9000){
+    desc=T('Pool A can still meet this minimum after a 90% withdrawal. The modeled limit is ','Le pool A atteint encore ce minimum après un retrait de 90 %. La limite calculée est de ')+bpText(cut)+'.';
+    action=bp===9000?T('Restore liquidity','Rétablir la liquidité'):T('Simulate a 90% withdrawal','Simuler un retrait de 90 %');next=bp===9000?0:9000;
+  }else{
+    desc=T('Pool A tolerates ','Le pool A tolère ')+
+      '<b>'+bpText(cut)+'</b>'+T(' removal. At ',' de retrait. À ')+'<b>'+bpText(cut+1)+'</b>'+
+      T(', both pools fall below ',', les deux pools passent sous ')+floor+' XLM.';
+    next=bp>cut?cut:cut+1;
+    action=T('Set withdrawal to ','Simuler un retrait de ')+bpText(next)+' →';
+  }
+
+  $('jump').onclick=()=>{if(cut===null)$('reset').click();else{state.bp=next;paint()}};
+  $('jump').textContent=action;
+  $('outcome').innerHTML=desc;
+  paintWallet(results);
+  draw(results);
+}
+function paintWallet(results){
+  const failed=results.filter(r=>r.misleadingPass).length;
+  $('wallet').innerHTML=`<div class="between"><h2>${T('What would a wallet show?','Qu’afficherait un portefeuille ?')}</h2>
+  ${chip(failed?T('Misleading estimate','Estimation trompeuse'):T('Preview comparison','Comparaison'),failed?'bad':'')}</div>
+  <p class="compact">${T('Compare a one-token estimate multiplied by the balance with selling the entire amount at once. Both use the selected pool conditions.',
+    'Compare le devis d’un jeton multiplié par le solde à une vente de toute la quantité en une seule fois. Les deux utilisent les conditions choisies.')}</p>
+  <div class="cols mt">${results.map((r,i)=>{
+    const pct=v=>Math.min(100,Number(v)*100/state.q);
+    const bar=(v,cls)=>`<div class="strip"><i class="${cls}" style="width:${pct(v)}%"></i><b style="left:${100-state.tol}%"></b></div>`;
+    return `<div class="idblock"><div class="between"><h3>Pool ${i?'B':'A'} · ${short(r.issuer)}</h3>
+      ${r.misleadingPass?chip(T('False pass','Faux positif'),'bad'):chip(T('Same verdict','Même verdict'))}</div>
+      ${kv(T('1 token × ','1 jeton × ')+r.quantity,exact(r.extrapolatedXlm)+' XLM')}${bar(r.extrapolatedXlm,'basebar')}
+      ${kv(T('Full sale','Vente complète'),exact(r.outputXlm)+' XLM')}${bar(r.outputXlm,i?'purplebar':'mintbar')}
+      <p class="compact">${T('Difference','Écart')} <b>${exact(r.excessXlm)} XLM</b> · ${T('Marker at ','Repère à ')}${fmt(r.minimumXlm)} XLM</p></div>`;
+    }).join('')}</div>
+    <div class="actionbar"><span class="compact">${T('Hypothetical wallet preview. No wallet app is being tested.','Exemple de calcul théorique, sans évaluation d’un portefeuille particulier.')}</span>
+    ${button('tryWallet',T('Load 100-token example','Exemple de 100 jetons'),'action')}</div>`;
+  $('tryWallet').onclick=()=>$('reset').click();
+}
+function draw(results){
+  const el=$('graph');if(!el)return;
+  const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;
+  const d=window.devicePixelRatio||1;
+  el.width=Math.round(w*d);el.height=Math.round(h*d);
+  const c=el.getContext('2d');c.scale(d,d);
+  const {bp,q,tol}=state,top=13,bottom=h-28,left=36,right=w-17,
+        position=b=>left+(right-left)*b/9000,y=f=>bottom-(bottom-top)*f;
+  c.font='11px system-ui';c.textBaseline='middle';
+  function line(a,b,x,z,color,dashes=[]){
+    c.beginPath();c.setLineDash(dashes);c.moveTo(a,b);c.lineTo(x,z);c.strokeStyle=color;c.lineWidth=1;c.stroke();c.setLineDash([]);
+  }
+  c.fillStyle='#a1aec4';c.textAlign='right';
+  for(let i=0;i<5;i++){
+    const n=q*i/4;
+    line(left,y(i/4),right,y(i/4),'#2b3545');
+    c.fillText(fmt(n,Number.isInteger(n)?0:2),left-6,y(i/4));
+  }
+  c.textAlign='center';
+  for(const x of (w<460?[0,30,60,90]:[0,15,30,45,60,75,90]))c.fillText(x+'%',position(x*100),h-10);
+  const floor=y(1-tol/100);
+  line(left,floor,right,floor,'#bac5d8',[5,5]);
+  line(position(bp),top,position(bp),bottom,'#8397b3',[3,3]);
+  const cut=results[0].maxTotalWithdrawalBp;
+  if(cut!==null&&cut<9000){
+    const x=position(cut);
+    line(x,floor,x,bottom,'#81b5a6',[2,4]);
+    c.fillStyle='#f6faf8';c.beginPath();c.arc(x,floor,4.2,0,Math.PI*2);c.fill();
+    c.textAlign=x>right-70?'right':'left';c.fillText(bpText(cut),x+(x>right-70?-7:7),Math.max(9,floor-12));
+  }
+  models.forEach((m,i)=>{
+    const color=i?'#b3a0ff':'#6de7c6',qty=BigInt(q)*UNIT;
+    const cy=b=>y(Number(m.output(qty,b))/Number(qty));
+    c.beginPath();for(let x=0;x<=9000;x+=50)c[x===0?'moveTo':'lineTo'](position(x),cy(x));
+    c.lineWidth=2.8;c.strokeStyle=color;c.stroke();
+    c.lineTo(right,bottom);c.lineTo(left,bottom);c.closePath();
+    const g=c.createLinearGradient(0,top,0,bottom);
+    g.addColorStop(0,color+'26');g.addColorStop(1,color+'01');c.fillStyle=g;c.fill();
+    c.beginPath();c.arc(position(bp),cy(bp),5.5,0,Math.PI*2);c.fillStyle=color;c.fill();c.lineWidth=2;c.strokeStyle='#131a26';c.stroke();
+  });
+  el.setAttribute('aria-label',T('XLM at the chosen withdrawal, pools A then B. ','XLM au retrait choisi pour les pools A puis B. ')+results.map(r=>exact(r.outputXlm)).join(' / '));
+}
+function evidence(){
+  let count=0;
+  const rows=A.samples.map((s,i)=>{
+    const cells=Archive.pools.map((p,j)=>{
+      const sample=p.samples[i];
+      const direct=sample.paths.filter(a=>!a.path.length).map(a=>units(a.destination_amount)).reduce((a,b)=>a>b?a:b,0n);
+      const eq=direct===models[j].output(BigInt(s.quantity)*UNIT);
+      if(eq)count++;
+      return '<td>'+external(sample.source.url,exact(decimal(direct)))+(eq?' ✓':' ×')+'</td>';
+    });
+    return '<tr><td>'+s.quantity+'</td>'+cells.join('')+'</tr>';
+  }).join('');
+  return `<details class="panel" id="evidence"><summary>${T('Check the evidence','Vérifier les données')}${chip(count+'/10 '+T('quotes matched','devis reproduits'),count===10?'ok':'bad')}</summary>
+    <div class="body">
+      <p>${T('These archived direct quotes were fetched from Horizon at the same ledger as both pools. Links request the current state, which may change after a Testnet reset.',
+        'Les devis directs archivés et les deux pools correspondent au même registre Horizon. Les liens consultent l’état actuel, susceptible de changer après une réinitialisation du réseau.')}</p>
+      <div class="tablewrap"><table><thead><tr><th>FLUTTER</th><th>Pool A · XLM</th><th>Pool B · XLM</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="cols mt">${Archive.pools.map((p,i)=>{
+        const risk=ExitRisk.inspect(p.issuerAccount,null,p);
+        return `<div class="idblock"><h3>Pool ${i?'B':'A'} · ${p.code} / XLM</h3>
+        <code>${p.issuer}</code>
+        ${external(p.poolSource.url,fmt(p.reserveOut,0)+' XLM')} · ${external(p.issuerSource.url,T('Issuer flags','Droits de l’émetteur'))}
+        ${kv(T('Revocation','Révocation'),flag(risk.rights.revocable))}${kv(T('Issuer clawback flag','Récupération par l’émetteur'),flag(risk.rights.clawback))}</div>`;
+      }).join('')}</div>
+      <p class="mt">${T('Each curve models a single constant-product pool after proportional withdrawal, assuming the seller already holds transferable tokens. The floor is relative to the initial reserve price. No account or other routes are included. Direct quotes can also use order books. A match does not prove which venue would execute a sale.',
+      'Chaque courbe représente un pool à produit constant après retrait proportionnel, pour des jetons déjà détenus et transférables. Le seuil dépend du prix initial. Le calcul exclut les autres routes et les restrictions de compte. Les devis directs peuvent aussi utiliser le carnet d’ordres. Une égalité ne prouve pas le lieu d’exécution.')}</p>
+      <div class="actionbar">${external('https://developers.stellar.org/docs/build/guides/transactions/path-payments',T('Stellar documentation','Documentation Stellar'))}${button('raw',T('Download snapshot ↓','Télécharger les données ↓'))}</div>
+    </div></details>`;
+}
+
+
+const sampleHolder='GBBMWJ5AYTUDCRHZX7IXBUIBZEWEK2C5M5C5MNXMDRFWMZ33T7BX672Q';
+const defaults=p=>({code:p.code,issuer:p.issuer,amount:'100',holder:'',loss:50});
+function readForm(){
+  return {code:$('symbol').value.trim(),issuer:$('issuer').value.trim(),holder:$('holder').value.trim(),
+    amount:$('qty').value.trim().replace(',','.'),loss:Number($('remove').value)};
+}
+function fill(cfg){
+  $('symbol').value=cfg.code;$('issuer').value=cfg.issuer;$('holder').value=cfg.holder;
+  $('qty').value=cfg.amount;setRange('remove',cfg.loss,bpText(cfg.loss*100));
+}
+function empty(){
+  return `<div class="empty center"><i class="symbol"></i><h2>${T('Compare both directions','Compare les deux sens')}</h2>
+  <p>${T('See the XLM required to acquire a fixed amount, the quote to sell it, and how the pool responds to a liquidity shock.',
+    'Compare le coût d’acquisition et le devis de vente pour une même quantité. Observe ensuite l’effet d’un retrait de liquidité.')}</p>
+  </div>
+  ${kv(T('Data source','Source'),'Horizon · Testnet')}
+  ${kv(T('Consistency','Cohérence'),T('One ledger per check','Un seul registre par analyse'))}
+  ${kv(T('Account access','Accès au compte'),T('None','Aucun'))}
+  <p class="compact mt">${T('The optional public address only checks this asset’s trustline and available balance. Leave it empty for a market-only quote.',
+   'L’adresse publique facultative sert à lire les droits et le solde disponible sur cette ligne de confiance. Laisse ce champ vide pour analyser uniquement le marché.')}</p>`;
+}
+function live(){
+  const input=(key,label,placeholder,limit)=>`<label>${label}<input type="text" id="${key}" maxlength="${limit}" placeholder="${placeholder}" autocomplete="off" spellcheck="false" autocapitalize="off"></label>`;
+  $('root').innerHTML=hero(T('Check a Stellar asset','Analyser un actif Stellar'),
+   T('Look up a classic asset by code and issuer. All network requests go to Stellar Testnet.',
+   'Recherche un actif classique par code et émetteur. Seul le réseau de test Stellar est interrogé.'))+
+   `<div class="livegrid">
+   <form id="lookup" autocomplete="off" class="panel pad">
+   <div class="between"><h2>${T('Market','Marché')}</h2><div class="meta">${button('loadA','Pool A')}${button('loadB','Pool B')}</div></div>
+   <div class="formgrid">${input('symbol',T('Asset code','Code du jeton'),'FLUTTER',12)}${input('qty',T('Quantity','Quantité'),'100',22)}</div>
+   ${input('issuer',T('Issuer · public address','Émetteur · adresse publique'),'G…',100)}
+   ${input('holder',T('Holder · optional public address','Détenteur · adresse publique facultative'),'G…',100)}
+   <div class="between">${button('sample',T('Use sample holder','Compte exemple'),'link')}${button('clear',T('Clear holder','Effacer le compte'),'link')}</div>
+   ${range('remove',T('Simulate withdrawal','Retrait simulé'),0,90,50,5)}</div>
+   <button id="submit" class="primary" type="submit">${T('Check on Testnet','Interroger le Testnet')} →</button>
+   <p class="small">${T('Only enter public Testnet addresses starting with G. The check sends them to Horizon. No keys or funds required.',
+     'Saisis uniquement des adresses publiques de test commençant par G. Elles seront transmises à Horizon. Aucune clé ni somme à fournir.')}</p>
+   </form>
+   <article id="results" class="panel pad" aria-live="polite">${empty()}</article>
+   </div>`;
+  fill(lastConfig||defaults(A));
+  function invalidate(){
+    if(controller){controller.abort();controller=null}
+    $('submit').disabled=false;
+    fetched=null;lastConfig=null;$('results').innerHTML=empty();
+  }
+  $('lookup').oninput=()=>{setRange('remove',Number($('remove').value),bpText($('remove').value*100));invalidate()};
+  $('sample').onclick=()=>{$('holder').value=sampleHolder;invalidate()};
+  $('clear').onclick=()=>{$('holder').value='';invalidate()};
+  for (const [k,p] of [['loadA',A],['loadB',B]]) $(k).onclick=()=>{
+    fill({...readForm(),code:p.code,issuer:p.issuer});invalidate();
+  };
+  if(fetched) showLive(fetched);
+  $('lookup').onsubmit=async e=>{
+    e.preventDefault();invalidate();
+    const ctrl=new AbortController();controller=ctrl;
+    const cfg=readForm();
+    const timer=setTimeout(()=>ctrl.abort(),22000);
+    $('submit').disabled=true;
+    $('results').innerHTML=`<div class="center empty"><h2>${T('Checking the ledger…','Lecture du registre…')}</h2><p>${T('Comparing paths, reserves and issuer flags.','Comparaison des routes, des réserves et des droits de l’émetteur.')}</p></div>`;
+    try{
+      const data=await ExitLive.query(cfg,ctrl.signal);
+      if(controller!==ctrl||state.tab!=='live')return;
+      fetched=data;lastConfig=cfg;showLive(data);
+    }catch(error){
+      if(controller!==ctrl||state.tab!=='live')return;
+      const code=error.message;
+      const msg=['INPUT','QUANTITY','DECIMAL','OVERFLOW'].includes(code)?
+        T('Check the code, the 56-character G addresses and a positive quantity with at most seven decimals.','Vérifie le code, les adresses G de 56 caractères et la quantité positive de sept décimales au maximum.'):
+        code==='STALE'?T('Snapshot outside the freshness window. Check your clock and retry.','Relevé trop ancien ou daté du futur. Vérifie ton horloge et réessaie.'):
+        code==='HTTP 404'?T('A Testnet account or ledger was not found. The network may have reset.','Compte ou registre de test introuvable. Une réinitialisation est possible.'):
+        code==='SKEW'||code==='LEDGER'?T('The data could not be tied to a single ledger. Try again.','Les données ne correspondent pas à un registre unique. Réessaie.'):
+        T('The check could not be completed. Check your connection or retry later. The archived simulation remains available.','Vérification impossible. Vérifie ta connexion ou réessaie plus tard. La simulation archivée reste disponible.');
+      $('results').innerHTML=`${chip(T('No verified result','Aucun résultat vérifié'),'bad')}<p class="mt">${msg}</p>`;
+    }finally{
+      clearTimeout(timer);
+      if(controller===ctrl&&state.tab==='live'){$('submit').disabled=false;controller=null}
+    }
+  };
+}
+function pressure(d){
+  if(!d.pool)return '';
+  const model=createPool(d.pool), n=units(d.quantity);
+  const cap=model.breakpoint(n,state.tol);
+  const min=model.minimum(n,state.tol);
+  const floor=(min/UNIT)+'.'+String(min%UNIT).padStart(7,'0');
+  return kv(T('Minimum at '+state.tol+'% tolerance','Minimum avec '+state.tol+' % de décote'),exact(floor)+' XLM')+
+    kv(T('Max. total withdrawal','Retrait total maximal'),cap===null?T('Already below minimum','Déjà sous le seuil'):bpText(cap))+
+    '<p class="small mt">'+T('The discount is measured from the initial pool price. Adjust it in Stress test.','La décote est mesurée par rapport au prix initial du pool. Elle se règle dans Simulation.')+'</p>';
+}
+function showLive(d){
+  clearTimeout(expiry);
+  const ms=Date.parse(d.closedAt)+60000-Date.now();
+  function expire(){
+    if(state.tab!=='live'||fetched!==d)return;
+    fetched=null;
+    $('results').innerHTML=chip(T('Snapshot expired','Relevé expiré'),'bad')+'<p class="mt">'+
+      T('Refresh to check the latest ledger. Live quotes expire after 60 seconds.','Relance l’analyse pour obtenir le dernier registre. Les devis expirent après 60 secondes.')+'</p>';
+  }
+  if(ms<=0||ms>75000)return expire();
+  expiry=setTimeout(expire,ms);
+  const r=d.risk,sell=d.sellPaths[0],buy=d.buyPaths[0];
+  const states={
+    unverified:T('Not checked','Non vérifiée'),issuer:T('Issuer account','Compte émetteur'),
+    frozen:T('Not authorized','Non autorisée'),limited:T('Liabilities only','Engagements existants seuls'),
+    authorized:T('Authorized','Autorisée'),no_line:T('No trustline','Aucune ligne'),unknown:T('Unknown','Inconnue')
+  };
+  const pathList=paths=>paths.map(p=>`<div class="between route"><span class="mono">${p.via.length?p.via.map(v=>esc(v)).join(' → '):T('Direct','Directe')}</span><b>${exact(p.xlm)} XLM</b></div>`).join('')||T('None returned','Aucune route renvoyée');
+  const box=(label,v)=>`<div class="metric"><div class="row"><i class="dot"></i>${label}</div><div class="big">${v?exact(v.xlm)+' <small>XLM</small>':'—'}</div></div>`;
+  let hint=!sell?T('No sell path returned. No exit is inferred.','Aucune route de vente obtenue. La sortie reste indéterminée.'):
+   T('Market quote only. Holder eligibility is unverified.','Devis de marché seul. La capacité du détenteur reste à vérifier.');
+  if(['frozen','limited','no_line'].includes(r.holder))hint=T('The holder cannot sell through this trustline, regardless of the market quote.','Le détenteur ne peut pas vendre via cette ligne, quel que soit le devis du marché.');
+  if(d.holderCoverage==='insufficient')hint=T('The available holder balance is too low for this amount.','Le solde disponible du détenteur est insuffisant pour cette quantité.');
+  if(sell&&d.holderCoverage==='sufficient')hint=T('The trustline covers the amount. Execution would still depend on fees, other offers and the next ledger.','La ligne couvre cette quantité. L’exécution dépend encore des frais, des autres offres et du prochain registre.');
+  $('results').innerHTML=`<div class="between"><h2>${esc(d.code)} / XLM</h2>${external(base+'ledgers/'+d.ledger,'#'+d.ledger)}</div>
+    <p class="compact">${T('Snapshot','Relevé')} · ${esc(d.closedAt.replace('T',' ').replace('Z',' UTC'))} · ${esc(short(d.issuer))}</p>
+    <div class="metrics">${box(T('Cost to buy','Coût d’achat'),buy)}${box(T('Proceeds to sell','Produit de vente'),sell)}</div>
+    <p class="small">${T('Independent quotes for the same quantity at the stated ledger. An actual purchase changes the pool. Network fees excluded.',
+    'Devis indépendants pour la même quantité au registre indiqué. Un achat modifie les réserves. Hors frais réseau.')}</p>
+    <div class="callout">${hint}</div>
+    <div class="mt">${kv(T('Issuer can revoke','Révocation possible'),flag(r.rights.revocable))}
+    ${kv(T('Issuer clawback flag','Récupération par l’émetteur'),flag(r.rights.clawback))}
+    ${kv(T('Holder trustline','Ligne du détenteur'),states[r.holder])}
+    ${r.holder==='authorized'?kv(T('Available to sell','Disponible à la vente'),r.spendable===null?'—':exact(r.spendable))+
+    kv(T('Trustline clawback','Récupération sur cette ligne'),flag(r.clawbackEnabled)):''}</div>
+    <h3 class="mt">${T('Pool-only simulation','Simulation du pool seul')}</h3>
+    ${d.pool?kv(T('Output at observed reserves','Sortie aux réserves observées'),exact(d.poolOnlyXlm)+' XLM')+
+    kv(T('After removing ','Après retrait de ')+bpText(d.withdrawalPct*100),exact(d.stressedPoolXlm)+' XLM'):
+    '<p class="muted">'+T('No supported direct XLM pool returned.','Aucun pool direct XLM compatible reçu.')+'</p>'}
+    ${pressure(d)}
+    <details class="panel"><summary>${T('Inspect routes','Examiner les routes')} · ${d.buyPaths.length+d.sellPaths.length}</summary>
+    <div class="body"><b>${T('Sell via','Vente via')}</b>${pathList(d.sellPaths)}<br><b>${T('Buy via','Achat via')}</b>${pathList(d.buyPaths)}
+    <p class="small mt">${T('Direct paths may use the order book, a pool or both. Paths can overlap and are never added together.','Une route directe peut utiliser le carnet, le pool ou les deux. Des routes peuvent se recouper. Leurs montants ne sont jamais additionnés.')}</p></div></details>
+    <div class="actionbar">${external(base+'accounts/'+d.issuer,T('Issuer','Émetteur'))}${d.pool?external(base+'liquidity_pools/'+d.pool.id,'Pool'):''}${button('saveLive',T('Export result ↓','Exporter le résultat ↓'))}</div>`;
+  $('saveLive').onclick=()=>Date.now()-Date.parse(d.closedAt)>=60000?expire():download('exit-lens-testnet-'+d.ledger+'.json',{...d,tolerancePct:state.tol,
+    maxTotalWithdrawalBp:d.pool?createPool(d.pool).breakpoint(units(d.quantity),state.tol):null,tradeAuthorized:false});
+}
+function reproduce(r){
+  const pool=createPool({reserveIn:r.before.in,reserveOut:r.before.out,feeBp:r.feeBps});
+  const receive=pool.output(units(r.amountIn));
+  return {value:decimal(receive),match:receive===units(r.amountOut)&&
+      units(r.before.in)+units(r.amountIn)===units(r.after.in)&&
+      units(r.before.out)-receive===units(r.after.out)&&receive>=units(r.destinationMin)};
+}
+function replay(){
+  const rr=Replay.roundTrip,tr=Replay.trades,proofs=tr.map(reproduce);
+  const step=(title,value,unit,foot,cls='')=>`<div class="step"><div class="upper">${title}</div><strong class="${cls}">${exact(value)} <small>${unit}</small></strong><div class="small">${foot}</div></div>`;
+  const checks=proofs.filter(p=>p.match).length;
+  $('root').innerHTML=hero(T('Five seconds, two trades','Deux échanges en cinq secondes'),
+    T('Replay public Testnet trades from their prior pool reserves. These are third-party transactions, separate from the FLUTTER simulation.',
+    'Recalcule des échanges publics à partir des réserves précédentes. Ces transactions de tiers sont distinctes de la simulation FLUTTER.'),
+    button('source',T('Export receipts ↓','Exporter les preuves ↓'),'action'))+
+    `<section class="panel pad">
+      <div class="between"><h2>${T('Round trip · Testnet','Aller-retour · Testnet')}</h2>${chip('17 Dec 2026 · UTC')}</div>
+      <div class="track">${step(T('Sent','Envoyé'),rr.inputXlm,'XLM','14:57:34 · #6299160')}<span class="arr">→</span>
+      ${step(T('Received','Reçu'),tr[0].amountOut,'USD',T('Test asset · no dollar value','Actif de test sans valeur en dollars'))}<span class="arr">→</span>
+      ${step(T('Returned','Récupéré'),rr.grossReturnXlm,'XLM','14:57:39 · #6299161','gain')}</div>
+      <div class="callout">${T('Network fees for both trades','Frais réseau des deux échanges')} <b>${exact(rr.networkFeesXlm)} XLM</b> &nbsp; · &nbsp; ${T('Net return','Montant net')} <b>${exact(rr.netReturnXlm)} XLM</b> &nbsp; · &nbsp; ${T('Shortfall','Perte')} <strong class="down">${exact(rr.shortfallXlm)} XLM</strong></div>
+    </section>
+    <section class="panel pad" id="pending"></section>
+    <section class="panel pad">
+      <div class="between"><h2>${T('Recalculate from reserves','Recalcul à partir des réserves')}</h2>${chip(checks+'/3 '+T('matched','reproduits'),checks===3?'ok':'bad')}</div>
+      <div class="tablewrap mt"><table id="receiptTable"><thead><tr><th>${T('Operation','Opération')}</th><th>${T('Sent','Envoyé')}</th><th>${T('Model output','Modèle')}</th><th>${T('Recorded output','Observé')}</th><th>${T('Transaction','Transaction')}</th></tr></thead>
+      <tbody>${tr.map((r,i)=>`<tr><td>${[T('Entry','Entrée'),T('Exit','Sortie'),T('Separate example','Autre exemple')][i]}</td><td>${exact(r.amountIn)} ${r.assetIn.split(':')[0]}</td>
+      <td>${exact(proofs[i].value)}</td><td>${exact(r.amountOut)} ${r.assetOut.split(':')[0]}</td><td>${external(r.transactionUrl,short(r.hash))}</td></tr>`).join('')}</tbody></table></div>
+      <p class="compact mt">${T('Each calculation uses the previous pool effect, the input and the 0.30% fee. The output and both resulting reserves must match exactly. The third example is a single operation in a separate transaction.',
+      'Chaque calcul utilise l’état précédent du pool, le montant envoyé et 0,30 % de frais. La sortie et les deux nouvelles réserves doivent concorder exactement. La troisième opération est indépendante.')}</p>
+      ${tr.map((r,i)=>`<details class="panel"><summary>#${r.ledger} · ${r.assetIn.split(':')[0]} → ${r.assetOut.split(':')[0]}</summary>
+      <div class="body"><code>${r.assetIn} → ${r.assetOut}</code>
+      ${kv(T('Input reserve','Réserve d’entrée'),exact(r.before.in)+' → '+exact(r.after.in))}
+      ${kv(T('Output reserve','Réserve de sortie'),exact(r.before.out)+' → '+exact(r.after.out))}
+      ${kv(T('Required minimum','Minimum exigé'),exact(r.destinationMin))}
+      <p class="hash mt">${r.hash}</p><div class="actionbar">${external(r.priorEffectsUrl,T('Previous state','État précédent'))}${external(r.operationUrl,T('Operation','Opération'))}${external(r.effectsUrl,T('Effects','Effets'))}${external(r.transactionUrl,'Transaction')}</div>
+      </div></details>`).join('')}
+      <p class="small mt">${T('The archive survives Testnet resets. External links can expire. Online verification is available in tools/replay.py.','L’archive reste consultable après une réinitialisation du Testnet. Les liens externes peuvent expirer. Vérification en ligne via tools/replay.py.')}</p>
+    </section>`;
+  paintDelay();
+  $('source').onclick=()=>download('exit-lens-replay.json',Replay);
+}
+
+function paintDelay(){
+  const target=$('pending');
+  let r;
+  try { r=ExitMargin.run(Replay,priorSale) }
+  catch{target.textContent=T('The archived pair could not be reconciled.','Impossible de vérifier l’enchaînement des deux échanges.');return}
+  const choice=(id,label,v)=>button(id,label,v===priorSale?'active':'');
+  const cell=(title,v,c='')=>`<div class="step"><div class="upper">${title}</div><strong class="${c}">${exact(v)} <small>XLM</small></strong></div>`;
+  target.innerHTML=`<div class="between"><h2>${T('What if someone sold first?','Et si quelqu’un vendait avant toi ?')}</h2>
+    ${chip(T('What-if · single pool','Simulation · un seul pool'))}</div>
+    <p class="preview-copy">${T('Insert a sale of test USD between the two recorded operations. One last decimal flips the exit from the exact minimum to a failed payment.',
+    'Insère une vente de USD de test entre les deux échanges. Une unité sur la dernière décimale suffit à faire passer la sortie du seuil exact à un échec.')}</p>
+    <div class="choices">
+    ${choice('actual',T('No prior sale','Aucune vente avant'),'0.0000000')}
+    ${choice('prevOk',T('Sell ','Vente de ')+exact(r.lastPassTokens)+' USD',r.lastPassTokens)}
+    ${choice('prevBad',T('Sell ','Vente de ')+exact(r.firstFailTokens)+' USD',r.firstFailTokens)}</div>
+    <div class="track" aria-live="polite">${cell(T('Recorded exit','Sortie observée'),Replay.trades[1].amountOut)}<span class="arr">→</span>
+    ${cell(T('Projected quote','Devis simulé'),r.outputXlm,r.meetsFloor?'gain':'down')}<span class="arr">${r.meetsFloor?'≥':'&lt;'}</span>
+    ${cell(T('Required minimum','Minimum exigé'),r.minimumXlm)}</div>
+    <div class="callout">${r.meetsFloor?chip(T('Meets minimum','Seuil atteint'),'ok'):chip(T('Would fail','Échec simulé'),'bad')} &nbsp;
+    ${r.meetsFloor?T('The modeled quote clears the recorded minimum.','Le devis calculé respecte le minimum enregistré.'):
+    T('This pool alone would miss the minimum. The projected quote would not be paid.','Ce pool seul passerait sous le minimum. Le montant simulé ne serait pas versé.')}</div>
+    <p class="compact mt">${T('Using pre-purchase reserves would give ','Un calcul réalisé avant l’achat donnerait ')}${exact(r.naiveXlm)} XLM.
+    ${T('We update both reserves after each swap. Only the no-prior-sale case was observed. Network fees excluded.','Les deux réserves sont recalculées après chaque échange. Seul le scénario sans vente intermédiaire a été observé. Hors frais réseau.')}</p>`;
+  for(const [id,value] of [['actual','0.0000000'],['prevOk',r.lastPassTokens],['prevBad',r.firstFailTokens]]){
+    $(id).setAttribute('aria-pressed',String(priorSale===value));
+    $(id).onclick=()=>{priorSale=value;paintDelay();$(id).focus({preventScroll:true})};
+  }
+}
+function anchors(){
+  if(!ExitRisk.isAccountId(Proofs.address)||Proofs.transactions.length!==2)return [];
+  const rows=Proofs.transactions.map((r,i)=>({hash:r.hash,account:Proofs.address,
+    bp:1902+i,name:'ExitLens:v1:'+(i?'fail':'pass')}));
+  return rows.every(r=>/^[0-9a-f]{64}$/.test(r.hash))&&rows[0].hash!==rows[1].hash?rows:[];
+}
+function receiptPanel(){
+  const refs=anchors();
+  return `<details class="panel" id="proofPanel"><summary>${T('Reproduce the two boundary reports','Reproduire les deux rapports de seuil')}
+    ${chip(refs.length?T('Testnet references','Références Testnet'):T('Local reports','Rapports locaux'))}</summary>
+    <div class="body">
+      <p>${T('A wallet team can check which minimum and reserves produced a result. These two fixed reports always use pool A, 100 tokens and an 80 XLM minimum. The controls above do not change them.',
+      'Une équipe peut vérifier le seuil et les réserves associés au résultat. Ces deux rapports fixes utilisent le pool A, 100 jetons et un minimum de 80 XLM. Les réglages ci-dessus ne les modifient pas.')}</p>
+      <div class="cols mt">${[1902,1903].map((bp,i)=>`<div class="idblock"><h3>${bpText(bp)} → ${exact(ExitReceipt.preview(A,100,bp,20).outputXlm)} XLM</h3>
+      <code class="hash" id="digest${i}"></code><div class="actionbar">${button('report'+i,T('Get report ↓','Rapport ↓'))}
+      ${refs.length?external(base+'transactions/'+refs[i].hash,T('Project receipt','Reçu du projet')):''}</div></div>`).join('')}</div>
+      <p class="compact mt">${refs.length?T('Verification compares the SHA-256 of each local report to its Stellar manage_data value. This checks report integrity only. Neither simulation was submitted as a trade.','La vérification compare les empreintes SHA-256 aux valeurs manage_data sur Stellar. Elle contrôle l’intégrité des rapports. Aucune vente simulée n’a été exécutée.'):T('Local SHA-256 digests only. These files have no confirmed on-chain reference.','Empreintes SHA-256 locales. Ces fichiers n’ont pas de référence confirmée sur le réseau.')}</p>
+      ${refs.length?`<div class="proofChecks">
+        <div>${button('verifyProofs',T('Verify both on Testnet','Vérifier sur le Testnet'),'primary')}<span role="status" id="proofStatus">${T('Read both operations from Stellar Horizon.','Lire les deux opérations sur Stellar Horizon.')}</span></div>
+        <div>${button('verifyLocal',T('Check signatures offline','Contrôler les signatures hors ligne'),'action')}<span role="status" id="localStatus">${T('Check archived signatures only. Ledger inclusion requires a live check.','Contrôle des signatures archivées. La confirmation réseau exige un accès en ligne.')}</span></div>
+      </div>`:''}
+    </div></details>`;
+}
+async function digestReport(str){
+  const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str)));
+  return {hex:Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join(''),b64:btoa(String.fromCharCode(...bytes))};
+}
+function bindReceipts(){
+  const refs=anchors();
+  for(let i=0;i<2;i++){
+    const raw=ExitReceipt.statement(Archive,1902+i), label=$('digest'+i);
+    digestReport(raw).then(d=>label.textContent='SHA-256 · '+d.hex).catch(()=>label.textContent=T('Digest unavailable','Empreinte indisponible'));
+    $('report'+i).onclick=()=>{
+      const a=document.createElement('a'),url=URL.createObjectURL(new Blob([raw],{type:'text/plain'}));
+      a.href=url;a.download='EL-'+(i?'fail':'pass')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+    };
+  }
+  if(!refs.length)return;
+  $('verifyLocal').onclick=async()=>{
+    const btn=$('verifyLocal'),txt=$('localStatus');
+    btn.disabled=true;txt.textContent=T('Checking…','Contrôle…');txt.className='';
+    try{
+      const reports=refs.map(d=>ExitReceipt.statement(Archive,d.bp));
+      if(await ExitOffline.verify(Published,Proofs,reports)!==true)throw Error('MISMATCH');
+      txt.textContent=T('2/2 signatures valid. Offline check only.','2/2 signatures valides. Contrôle hors ligne uniquement.');
+      txt.className='gain';
+    }catch{
+      txt.textContent=T('Unverified. Check the original files and browser support for Ed25519.','Non vérifié. Contrôle les fichiers et la prise en charge d’Ed25519 par le navigateur.');
+      txt.className='down';
+    }finally{btn.disabled=false}
+  };
+  $('verifyProofs').onclick=async()=>{
+    const btn=$('verifyProofs'),txt=$('proofStatus'),ctrl=new AbortController();
+    const timeout=setTimeout(()=>ctrl.abort(),14000);
+    controller=ctrl;btn.disabled=true;txt.className='';txt.textContent=T('Checking…','Contrôle…');
+    try{
+      const passed=await Promise.all(refs.map(async descriptor=>{
+        const expected=await digestReport(ExitReceipt.statement(Archive,descriptor.bp));
+        const res=await fetch(base+'transactions/'+descriptor.hash+'/operations?limit=2',
+          {signal:ctrl.signal,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});
+        if(!res.ok)throw Error('HTTP');
+        return ExitReceipt.validate(await res.json(),descriptor,expected.b64);
+      }));
+      txt.className=passed.every(Boolean)?'gain':'down';
+      txt.textContent=passed.every(Boolean)?T('2/2 report digests match Testnet.','2/2 empreintes confirmées sur le Testnet.'):
+        T('Mismatch. Do not rely on these reports.','Écart constaté. Ne te fie pas à ces rapports.');
+    }catch{txt.className='down';txt.textContent=T('Testnet unavailable. Try the offline check.','Testnet inaccessible. Essaie le contrôle hors ligne.')}
+    finally{clearTimeout(timeout);btn.disabled=false;if(controller===ctrl)controller=null}
+  };
+}
+mount();
+
+</script>
+</body>
+</html>
