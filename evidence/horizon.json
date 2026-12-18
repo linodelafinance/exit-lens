@@ -1,0 +1,365 @@
+{
+  "network": "testnet",
+  "ledger": 6315592,
+  "closedAt": "2026-12-18T13:46:55Z",
+  "hash": "9fa711cbfa3db3b105b40d14710cc5cac52a04c102ad24bd195260610990bbca",
+  "ledgerSource": {
+    "url": "https://horizon-testnet.stellar.org/ledgers/6315592",
+    "date": "Fri, 18 Dec 2026 13:47:03 GMT"
+  },
+  "ledgerRecord": {
+    "sequence": 6315592,
+    "closed_at": "2026-12-18T13:46:55Z",
+    "hash": "9fa711cbfa3db3b105b40d14710cc5cac52a04c102ad24bd195260610990bbca",
+    "header_xdr": "AAAAHuSciXG1eb/7L3AAuwUvxPMUJaI0pQ4aH5XvDiaTJQnBICsLv+9KmbioamRJ96vqsmdIjrMJjMflEargA9ioHn4AAAAAayU5TwAAAAAAAAADAAABooln3c8AAAAA1XJp2WJQ90ltB5vi6DUSNu//6NOcLga/q7FCHxf8ZxwAAABAhy94KzaRgIpc22N+yGfrlx+RAMsWhWkxdAB9CgYGBHdRV2vdZK1+w6z02lU5smTiWFhSq+Lkayy7A91buT2gBJaSNJqK8HOE6rTgbB413CYBr2fQchV/OyCcFUlVp5zoI0ZdaMhKk3leeEQ3rWS7glc78cl+WUaXWcjtQ0mJ/JkAYF5IDeC2s6dkAAAAADByXBqpjwAAAAAAAAAAABTEOgAAAGQATEtAAAAAyJipAJsohQDSk98XfwZ8FSf/Ox+d+XqR6UdhMBNyWYTBDVQzwSXUyPopJm/mlX9lJjBVkcWpktOHolv5+PPXEESz7RgoBNorTLTE5T1Ni+9hEiRr7VMjcgQXmUQ3THnp89agLr30gwHyZqrZeJzjR4hxJnYj1fqpC48clitFun9VAAAAAA==",
+    "protocol_version": 30
+  },
+  "pools": [
+    {
+      "id": "00493f44da8f39c103330bdbf5bf2c82b833433218b8af9dbc737c6b542670f8",
+      "issuer": "GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI",
+      "code": "FLUTTER",
+      "feeBp": 30,
+      "reserveIn": "500.0000000",
+      "reserveOut": "500.0000000",
+      "issuerAccount": {
+        "account_id": "GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI",
+        "last_modified_ledger": 5658436,
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": false,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        }
+      },
+      "poolRecord": {
+        "id": "00493f44da8f39c103330bdbf5bf2c82b833433218b8af9dbc737c6b542670f8",
+        "type": "constant_product",
+        "fee_bp": 30,
+        "reserves": [
+          {
+            "asset": "native",
+            "amount": "500.0000000"
+          },
+          {
+            "asset": "FLUTTER:GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI",
+            "amount": "500.0000000"
+          }
+        ],
+        "last_modified_ledger": 5658443,
+        "total_trustlines": "1",
+        "total_shares": "500.0000000"
+      },
+      "poolSource": {
+        "url": "https://horizon-testnet.stellar.org/liquidity_pools/00493f44da8f39c103330bdbf5bf2c82b833433218b8af9dbc737c6b542670f8",
+        "date": "Fri, 18 Dec 2026 13:46:59 GMT",
+        "ledger": 6315592
+      },
+      "issuerSource": {
+        "url": "https://horizon-testnet.stellar.org/accounts/GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI",
+        "date": "Fri, 18 Dec 2026 13:46:58 GMT",
+        "ledger": 6315592
+      },
+      "samples": [
+        {
+          "quantity": 1,
+          "paths": [
+            {
+              "source_asset_type": "credit_alphanum12",
+              "source_asset_code": "FLUTTER",
+              "source_asset_issuer": "GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI",
+              "source_amount": "1.0000000",
+              "destination_asset_type": "native",
+              "destination_amount": "0.9950159",
+              "path": []
+            }
+          ],
+          "source": {
+            "url": "https://horizon-testnet.stellar.org/paths/strict-send?source_asset_type=credit_alphanum12&source_asset_code=FLUTTER&source_asset_issuer=GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI&source_amount=1&destination_assets=native",
+            "date": "Fri, 18 Dec 2026 13:46:59 GMT",
+            "ledger": 6315592
+          },
+          "comparison": {
+            "poolEstimate": "0.9950159",
+            "bestDirect": "0.9950159",
+            "bestReturned": "0.9950159",
+            "directMinusPoolUnits": 0
+          }
+        },
+        {
+          "quantity": 10,
+          "paths": [
+            {
+              "source_asset_type": "credit_alphanum12",
+              "source_asset_code": "FLUTTER",
+              "source_asset_issuer": "GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI",
+              "source_amount": "10.0000000",
+              "destination_asset_type": "native",
+              "destination_amount": "9.7750848",
+              "path": []
+            }
+          ],
+          "source": {
+            "url": "https://horizon-testnet.stellar.org/paths/strict-send?source_asset_type=credit_alphanum12&source_asset_code=FLUTTER&source_asset_issuer=GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI&source_amount=10&destination_assets=native",
+            "date": "Fri, 18 Dec 2026 13:46:58 GMT",
+            "ledger": 6315592
+          },
+          "comparison": {
+            "poolEstimate": "9.7750848",
+            "bestDirect": "9.7750848",
+            "bestReturned": "9.7750848",
+            "directMinusPoolUnits": 0
+          }
+        },
+        {
+          "quantity": 50,
+          "paths": [
+            {
+              "source_asset_type": "credit_alphanum12",
+              "source_asset_code": "FLUTTER",
+              "source_asset_issuer": "GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI",
+              "source_amount": "50.0000000",
+              "destination_asset_type": "native",
+              "destination_amount": "45.3305446",
+              "path": []
+            }
+          ],
+          "source": {
+            "url": "https://horizon-testnet.stellar.org/paths/strict-send?source_asset_type=credit_alphanum12&source_asset_code=FLUTTER&source_asset_issuer=GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI&source_amount=50&destination_assets=native",
+            "date": "Fri, 18 Dec 2026 13:46:59 GMT",
+            "ledger": 6315592
+          },
+          "comparison": {
+            "poolEstimate": "45.3305446",
+            "bestDirect": "45.3305446",
+            "bestReturned": "45.3305446",
+            "directMinusPoolUnits": 0
+          }
+        },
+        {
+          "quantity": 100,
+          "paths": [
+            {
+              "source_asset_type": "credit_alphanum12",
+              "source_asset_code": "FLUTTER",
+              "source_asset_issuer": "GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI",
+              "source_amount": "100.0000000",
+              "destination_asset_type": "native",
+              "destination_amount": "83.1248957",
+              "path": []
+            }
+          ],
+          "source": {
+            "url": "https://horizon-testnet.stellar.org/paths/strict-send?source_asset_type=credit_alphanum12&source_asset_code=FLUTTER&source_asset_issuer=GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI&source_amount=100&destination_assets=native",
+            "date": "Fri, 18 Dec 2026 13:46:58 GMT",
+            "ledger": 6315592
+          },
+          "comparison": {
+            "poolEstimate": "83.1248957",
+            "bestDirect": "83.1248957",
+            "bestReturned": "83.1248957",
+            "directMinusPoolUnits": 0
+          }
+        },
+        {
+          "quantity": 200,
+          "paths": [
+            {
+              "source_asset_type": "credit_alphanum12",
+              "source_asset_code": "FLUTTER",
+              "source_asset_issuer": "GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI",
+              "source_amount": "200.0000000",
+              "destination_asset_type": "native",
+              "destination_amount": "142.5507577",
+              "path": []
+            }
+          ],
+          "source": {
+            "url": "https://horizon-testnet.stellar.org/paths/strict-send?source_asset_type=credit_alphanum12&source_asset_code=FLUTTER&source_asset_issuer=GBLB2C6NYMVEYGCAV2DKNNVPKPOEKP3E2KOSP4NII3LDUZB6WAILNEXI&source_amount=200&destination_assets=native",
+            "date": "Fri, 18 Dec 2026 13:46:59 GMT",
+            "ledger": 6315592
+          },
+          "comparison": {
+            "poolEstimate": "142.5507577",
+            "bestDirect": "142.5507577",
+            "bestReturned": "142.5507577",
+            "directMinusPoolUnits": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "018f300a4f1d66f68b3234572698cfea707c20308285d611ae0e8fefe8d9a0d1",
+      "issuer": "GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H",
+      "code": "FLUTTER",
+      "feeBp": 30,
+      "reserveIn": "249.0000000",
+      "reserveOut": "249.0000000",
+      "issuerAccount": {
+        "account_id": "GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H",
+        "last_modified_ledger": 4641511,
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": false,
+          "auth_immutable": false,
+          "auth_clawback_enabled": false
+        }
+      },
+      "poolRecord": {
+        "id": "018f300a4f1d66f68b3234572698cfea707c20308285d611ae0e8fefe8d9a0d1",
+        "type": "constant_product",
+        "fee_bp": 30,
+        "reserves": [
+          {
+            "asset": "native",
+            "amount": "249.0000000"
+          },
+          {
+            "asset": "FLUTTER:GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H",
+            "amount": "249.0000000"
+          }
+        ],
+        "last_modified_ledger": 4641530,
+        "total_trustlines": "1",
+        "total_shares": "249.0000000"
+      },
+      "poolSource": {
+        "url": "https://horizon-testnet.stellar.org/liquidity_pools/018f300a4f1d66f68b3234572698cfea707c20308285d611ae0e8fefe8d9a0d1",
+        "date": "Fri, 18 Dec 2026 13:46:59 GMT",
+        "ledger": 6315592
+      },
+      "issuerSource": {
+        "url": "https://horizon-testnet.stellar.org/accounts/GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H",
+        "date": "Fri, 18 Dec 2026 13:46:58 GMT",
+        "ledger": 6315592
+      },
+      "samples": [
+        {
+          "quantity": 1,
+          "paths": [
+            {
+              "source_asset_type": "credit_alphanum12",
+              "source_asset_code": "FLUTTER",
+              "source_asset_issuer": "GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H",
+              "source_amount": "1.0000000",
+              "destination_asset_type": "native",
+              "destination_amount": "0.9930239",
+              "path": []
+            }
+          ],
+          "source": {
+            "url": "https://horizon-testnet.stellar.org/paths/strict-send?source_asset_type=credit_alphanum12&source_asset_code=FLUTTER&source_asset_issuer=GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H&source_amount=1&destination_assets=native",
+            "date": "Fri, 18 Dec 2026 13:46:58 GMT",
+            "ledger": 6315592
+          },
+          "comparison": {
+            "poolEstimate": "0.9930239",
+            "bestDirect": "0.9930239",
+            "bestReturned": "0.9930239",
+            "directMinusPoolUnits": 0
+          }
+        },
+        {
+          "quantity": 10,
+          "paths": [
+            {
+              "source_asset_type": "credit_alphanum12",
+              "source_asset_code": "FLUTTER",
+              "source_asset_issuer": "GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H",
+              "source_amount": "10.0000000",
+              "destination_asset_type": "native",
+              "destination_amount": "9.5861682",
+              "path": []
+            }
+          ],
+          "source": {
+            "url": "https://horizon-testnet.stellar.org/paths/strict-send?source_asset_type=credit_alphanum12&source_asset_code=FLUTTER&source_asset_issuer=GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H&source_amount=10&destination_assets=native",
+            "date": "Fri, 18 Dec 2026 13:46:58 GMT",
+            "ledger": 6315592
+          },
+          "comparison": {
+            "poolEstimate": "9.5861682",
+            "bestDirect": "9.5861682",
+            "bestReturned": "9.5861682",
+            "directMinusPoolUnits": 0
+          }
+        },
+        {
+          "quantity": 50,
+          "paths": [
+            {
+              "source_asset_type": "credit_alphanum12",
+              "source_asset_code": "FLUTTER",
+              "source_asset_issuer": "GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H",
+              "source_amount": "50.0000000",
+              "destination_asset_type": "native",
+              "destination_amount": "41.5347164",
+              "path": []
+            }
+          ],
+          "source": {
+            "url": "https://horizon-testnet.stellar.org/paths/strict-send?source_asset_type=credit_alphanum12&source_asset_code=FLUTTER&source_asset_issuer=GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H&source_amount=50&destination_assets=native",
+            "date": "Fri, 18 Dec 2026 13:46:59 GMT",
+            "ledger": 6315592
+          },
+          "comparison": {
+            "poolEstimate": "41.5347164",
+            "bestDirect": "41.5347164",
+            "bestReturned": "41.5347164",
+            "directMinusPoolUnits": 0
+          }
+        },
+        {
+          "quantity": 100,
+          "paths": [
+            {
+              "source_asset_type": "credit_alphanum12",
+              "source_asset_code": "FLUTTER",
+              "source_asset_issuer": "GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H",
+              "source_amount": "100.0000000",
+              "destination_asset_type": "native",
+              "destination_amount": "71.1938629",
+              "path": []
+            }
+          ],
+          "source": {
+            "url": "https://horizon-testnet.stellar.org/paths/strict-send?source_asset_type=credit_alphanum12&source_asset_code=FLUTTER&source_asset_issuer=GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H&source_amount=100&destination_assets=native",
+            "date": "Fri, 18 Dec 2026 13:46:59 GMT",
+            "ledger": 6315592
+          },
+          "comparison": {
+            "poolEstimate": "71.1938629",
+            "bestDirect": "71.1938629",
+            "bestReturned": "71.1938629",
+            "directMinusPoolUnits": 0
+          }
+        },
+        {
+          "quantity": 200,
+          "paths": [
+            {
+              "source_asset_type": "credit_alphanum12",
+              "source_asset_code": "FLUTTER",
+              "source_asset_issuer": "GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H",
+              "source_amount": "200.0000000",
+              "destination_asset_type": "native",
+              "destination_amount": "110.7283675",
+              "path": []
+            }
+          ],
+          "source": {
+            "url": "https://horizon-testnet.stellar.org/paths/strict-send?source_asset_type=credit_alphanum12&source_asset_code=FLUTTER&source_asset_issuer=GBMJ7VZBGSXCIX2IIJDLBURKVVSZOICPUBCXA6EGRW3TABWTNZ5SV77H&source_amount=200&destination_assets=native",
+            "date": "Fri, 18 Dec 2026 13:47:00 GMT",
+            "ledger": 6315592
+          },
+          "comparison": {
+            "poolEstimate": "110.7283675",
+            "bestDirect": "110.7283675",
+            "bestReturned": "110.7283675",
+            "directMinusPoolUnits": 0
+          }
+        }
+      ]
+    }
+  ]
+}

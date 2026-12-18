@@ -1,0 +1,119 @@
+{
+  "network": "testnet",
+  "method": "Prior pool effect + strict-send path payment + post-trade effect",
+  "trades": [
+    {
+      "operationId": "27054686192295937",
+      "hash": "d6a543e6572e7d9258ed2c492fdb80dd7f0be72fb6c35a01b8082e730b30cea1",
+      "ledger": 6299160,
+      "closedAt": "2026-12-17T14:57:34Z",
+      "ledgerHash": "85459e1ef0d8d44e374e3e88faf07ef97f2e092ce4f74cc31cbd4ae30b143455",
+      "transactionUrl": "https://horizon-testnet.stellar.org/transactions/d6a543e6572e7d9258ed2c492fdb80dd7f0be72fb6c35a01b8082e730b30cea1",
+      "operationUrl": "https://horizon-testnet.stellar.org/operations/27054686192295937?join=transactions",
+      "effectsUrl": "https://horizon-testnet.stellar.org/operations/27054686192295937/effects?limit=200",
+      "priorEffectsUrl": "https://horizon-testnet.stellar.org/liquidity_pools/e43ad412e5b2cdaac9fc110e3273617b11494f60907c0ad6c94a29a87ddee10d/effects?order=desc&cursor=27054686192295937-1&limit=10",
+      "ledgerUrl": "https://horizon-testnet.stellar.org/ledgers/6299160",
+      "pool": "e43ad412e5b2cdaac9fc110e3273617b11494f60907c0ad6c94a29a87ddee10d",
+      "poolUrl": "https://horizon-testnet.stellar.org/liquidity_pools/e43ad412e5b2cdaac9fc110e3273617b11494f60907c0ad6c94a29a87ddee10d",
+      "previousEffect": "26980421912764417-3",
+      "currentEffect": "27054686192295937-3",
+      "assetIn": "XLM",
+      "assetOut": "USD:GBGGCOWWKUDEUX5FJZZZFSMXTNOJVHFMXWV7YJMQ7C76EPMQH7MGZ3FD",
+      "amountIn": "20.0000000",
+      "amountOut": "1.9739682",
+      "destinationMin": "1.9660723",
+      "modelOut": "1.9739682",
+      "before": {
+        "in": "2000.3559240",
+        "out": "200.0000000"
+      },
+      "after": {
+        "in": "2020.3559240",
+        "out": "198.0260318"
+      },
+      "feeBps": 30,
+      "route": "direct",
+      "transactionFeeXlm": "0.0000100",
+      "operationCount": 1,
+      "exact": true
+    },
+    {
+      "operationId": "27054690487279617",
+      "hash": "b74dc54c3cf4d4e31766604f96f8877c8e584d2b402942e423447591ed3478dc",
+      "ledger": 6299161,
+      "closedAt": "2026-12-17T14:57:39Z",
+      "ledgerHash": "526cb7343586ca2cc299ad60975ff9b1156ab65bca8c75d11d1a692035bdd0d2",
+      "transactionUrl": "https://horizon-testnet.stellar.org/transactions/b74dc54c3cf4d4e31766604f96f8877c8e584d2b402942e423447591ed3478dc",
+      "operationUrl": "https://horizon-testnet.stellar.org/operations/27054690487279617?join=transactions",
+      "effectsUrl": "https://horizon-testnet.stellar.org/operations/27054690487279617/effects?limit=200",
+      "priorEffectsUrl": "https://horizon-testnet.stellar.org/liquidity_pools/e43ad412e5b2cdaac9fc110e3273617b11494f60907c0ad6c94a29a87ddee10d/effects?order=desc&cursor=27054690487279617-1&limit=10",
+      "ledgerUrl": "https://horizon-testnet.stellar.org/ledgers/6299161",
+      "pool": "e43ad412e5b2cdaac9fc110e3273617b11494f60907c0ad6c94a29a87ddee10d",
+      "poolUrl": "https://horizon-testnet.stellar.org/liquidity_pools/e43ad412e5b2cdaac9fc110e3273617b11494f60907c0ad6c94a29a87ddee10d",
+      "previousEffect": "27054686192295937-3",
+      "currentEffect": "27054690487279617-3",
+      "assetIn": "USD:GBGGCOWWKUDEUX5FJZZZFSMXTNOJVHFMXWV7YJMQ7C76EPMQH7MGZ3FD",
+      "assetOut": "XLM",
+      "amountIn": "1.9739682",
+      "amountOut": "19.8813586",
+      "destinationMin": "19.8018331",
+      "modelOut": "19.8813586",
+      "before": {
+        "in": "198.0260318",
+        "out": "2020.3559240"
+      },
+      "after": {
+        "in": "200.0000000",
+        "out": "2000.4745654"
+      },
+      "feeBps": 30,
+      "route": "direct",
+      "transactionFeeXlm": "0.0000100",
+      "operationCount": 1,
+      "exact": true
+    },
+    {
+      "operationId": "27124569605193730",
+      "hash": "e79c8df808be0f835125b7c7e43c044d7590a9f332bdd82baf771e15ec291ad9",
+      "ledger": 6315431,
+      "closedAt": "2026-12-18T13:33:30Z",
+      "ledgerHash": "c6f497e5747ebc2dcef56c2e58bd4ff63fb2844cbc3f8caa9addb610ef3e1561",
+      "transactionUrl": "https://horizon-testnet.stellar.org/transactions/e79c8df808be0f835125b7c7e43c044d7590a9f332bdd82baf771e15ec291ad9",
+      "operationUrl": "https://horizon-testnet.stellar.org/operations/27124569605193730?join=transactions",
+      "effectsUrl": "https://horizon-testnet.stellar.org/operations/27124569605193730/effects?limit=200",
+      "priorEffectsUrl": "https://horizon-testnet.stellar.org/liquidity_pools/c406f70933f7ce6a3f79c78289477a7b448eeb0a12780a8b29162d99a43ff774/effects?order=desc&cursor=27124569605193730-1&limit=10",
+      "ledgerUrl": "https://horizon-testnet.stellar.org/ledgers/6315431",
+      "pool": "c406f70933f7ce6a3f79c78289477a7b448eeb0a12780a8b29162d99a43ff774",
+      "poolUrl": "https://horizon-testnet.stellar.org/liquidity_pools/c406f70933f7ce6a3f79c78289477a7b448eeb0a12780a8b29162d99a43ff774",
+      "previousEffect": "27124556720263170-3",
+      "currentEffect": "27124569605193730-3",
+      "assetIn": "XLM",
+      "assetOut": "SCOPE:GAX5KWYRFOIAL55HDI5H7TOIKHGHG6LMUS33VLKAB7Y7LGD3KEQMQ736",
+      "amountIn": "5.0000000",
+      "amountOut": "19722.8150232",
+      "destinationMin": "19525.5868729",
+      "modelOut": "19722.8150232",
+      "before": {
+        "in": "5025.0000000",
+        "out": "19900795.1303192"
+      },
+      "after": {
+        "in": "5030.0000000",
+        "out": "19881072.3152960"
+      },
+      "feeBps": 30,
+      "route": "direct",
+      "transactionFeeXlm": "0.0000200",
+      "operationCount": 2,
+      "exact": true
+    }
+  ],
+  "roundTrip": {
+    "inputXlm": "20.0000000",
+    "grossReturnXlm": "19.8813586",
+    "networkFeesXlm": "0.0000200",
+    "netReturnXlm": "19.8813386",
+    "shortfallXlm": "0.1186614",
+    "elapsedSeconds": 5
+  }
+}
