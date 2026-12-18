@@ -26,6 +26,10 @@ Pass unmodified classic Horizon account objects. Pass `null` for the holder when
 | `limited` | Maintaining existing liabilities is allowed. A new sale is blocked. |
 | `authorized` | Full authorization is reported, even if Horizon also reports maintenance capability. Balance and liabilities still need checking. |
 
+## Matching a pool to a quote
+
+The browser's `ExitLive.query` derives a classic constant-product pool ID from the native asset, exact code, decoded issuer and 30 bp fee. It hashes the XDR parameters with SHA-256 and rejects a different ID. `ExitLive.combine` performs synchronous decoding only. Matching the pool ID does not authenticate the observed reserves. The holder check requires exactly one valid native balance in a complete account. A partial response cannot establish sufficient inventory.
+
 ## Interpreting the numbers
 
 - `rights` contains nullable issuer booleans. `required` concerns approval, `revocable` allows revocation, `clawback` applies to newly created lines, and `immutable` prevents flag changes. Existing powers may persist even when immutable. `issuerStatus` is `known` only with a matching issuer, four explicit flags and no detected flag conflict.
