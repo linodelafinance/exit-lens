@@ -33,26 +33,31 @@ const pinned = {
 const object = value => Boolean(value && typeof value === 'object' && !Array.isArray(value));
 const errorText = text => ({ isError: true, content: [{ type: 'text', text }] });
 
-// Convert a nonnegative JSON number to whole basis points using decimal digits.
+// Convert a nonnegative JSON number to bounded units using decimal digits.
 // The exponent only moves the decimal point. Never allocate an exponent-sized string.
-function basisPoints(source) {
+function scaledInteger(source, places, max) {
+  if (source.startsWith('-')) return /^-0(?:\.0+)?(?:e[+-]?\d+)?$/i.test(source) ? 0 : null;
   const [mantissa, exponent = '0'] = source.toLowerCase().split('e');
   const [whole, fraction = ''] = mantissa.split('.');
   const digits = (whole + fraction).replace(/^0+/, '');
   if (!digits) return 0;
-  const width = digits.length + Number(exponent) - fraction.length + 2;
-  if (width < 1 || width > 4 || /[1-9]/.test(digits.slice(width))) return null;
-  const bp = Number(digits.slice(0, width).padEnd(width, '0'));
-  return bp <= 9000 ? bp : null;
+  const width = digits.length + Number(exponent) - fraction.length + places;
+  if (width < 1 || width > String(max).length || /[1-9]/.test(digits.slice(width))) return null;
+  const n = Number(digits.slice(0, width).padEnd(width, '0'));
+  return n <= max ? n : null;
 }
+const basisPoints = source => scaledInteger(source, 2, 9000);
 
 // Inspect the original numeric token before JS rounding can silently turn
 // 19.020000000000000001 into 19.02 or 1e-500 into zero. Node 22+ supplies source.
 function exactInput(key, value, context) {
-  if (key !== 'withdrawalPct' || typeof value !== 'number') return value;
+  if (!['withdrawalPct', 'quantity', 'tolerancePct'].includes(key) || typeof value !== 'number') return value;
   if (!context?.source) return null;
-  if (context.source.startsWith('-')) return /^-0(?:\.0+)?(?:e[+-]?\d+)?$/i.test(context.source) ? 0 : null;
-  return basisPoints(context.source) === null ? null : value;
+  if (key === 'withdrawalPct') {
+    const bp = basisPoints(context.source);
+    return bp === null ? null : bp / 100;
+  }
+  return scaledInteger(context.source, 0, tool.inputSchema.properties[key].maximum);
 }
 
 function validate(args) {
