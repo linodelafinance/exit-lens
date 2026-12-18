@@ -18,7 +18,8 @@ const line = {
   is_authorized:true, is_authorized_to_maintain_liabilities:true,
   balance:'100.1230001', selling_liabilities:'0.1230000', buying_liabilities:'70'
 };
-const user = (...lines) => ({account_id:H, balances:[{asset_type:'native'}, ...lines]});
+const native = {asset_type:'native', balance:'10.0000000'};
+const user = (...lines) => ({account_id:H, balances:[native, ...lines]});
 const result = overrides => inspect(issuer, user({...line, ...overrides}), asset);
 
 test('risk / a public StrKey must have the Ed25519 account version and checksum', () => {
@@ -51,6 +52,22 @@ test('risk / full authorization takes precedence over maintenance capability', (
   assert.equal(result({}).spendable, '100.0000001');
   assert.equal(result({selling_liabilities:line.balance}).spendable, '0.0000000');
   assert.equal(result({is_authorized_to_maintain_liabilities:false}).holder, 'authorized');
+});
+
+test('risk / a holder snapshot needs one valid native balance independently of the trustline', () => {
+  const check = balances => inspect(issuer,{account_id:H,balances},asset);
+  for (const balances of [
+    [line], [line, native, native], [native, native], [{...line,asset_issuer:B}],
+    [line, {asset_type:'native'}], [{...native,balance:'-1'}, line],
+    [line, {...native,balance:'0.00000001'}], [line, {...native,asset_issuer:B}]
+  ]) {
+    assert.equal(check(balances).holder,'unknown');
+    assert.equal(check(balances).spendable,null);
+  }
+  assert.equal(check([native]).holder,'no_line');
+  assert.equal(check([line,native]).spendable,'100.0000001');
+  // XLM fee coverage is outside this issued-token inventory estimate.
+  assert.equal(check([line,{...native,balance:'0'}]).spendable,'100.0000001');
 });
 
 test('risk / unauthorized and maintenance-only states disallow a new sale', () => {

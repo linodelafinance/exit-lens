@@ -7,7 +7,7 @@ globalThis.fetch = () => { throw new Error('Unexpected request in the offline te
 require('../src/core.js');
 require('../src/risk.js');
 require('../src/live.js');
-const { combine, urls, query, base } = globalThis.ExitLive;
+const { combine, urls, query, poolId, base } = globalThis.ExitLive;
 
 const [A, B] = archive.pools;
 const H = 'GBBMWJ5AYTUDCRHZX7IXBUIBZEWEK2C5M5C5MNXMDRFWMZ33T7BX672Q';
@@ -31,7 +31,8 @@ function records(includeHolder = false) {
     account_id:H,
     balances:[{ asset_type:'credit_alphanum12', asset_code:A.code, asset_issuer:A.issuer,
       balance:'110.0000000', selling_liabilities:'10.0000000',
-      is_authorized:true, is_authorized_to_maintain_liabilities:true }]
+      is_authorized:true, is_authorized_to_maintain_liabilities:true },
+      {asset_type:'native', balance:'50.0000000'}]
   });
   return payloads.map(data => ({ ledger:archive.ledger, data:structuredClone(data) }));
 }
@@ -212,6 +213,33 @@ test('live / spendable after liabilities must cover the exact amount, including 
   assert.equal(combine(input,withHolder).risk.holder,'no_line');
 });
 
+test('live / incomplete or duplicated native rows cannot produce a sufficient holder verdict', () => {
+  const input = records(true);
+  const [line,native] = input[4].data.balances;
+  for (const balances of [[line], [line,native,native], [line,{...native,balance:'invalid'}]]) {
+    input[4].data.balances = balances;
+    const data = combine(input,withHolder);
+    assert.equal(data.holderCoverage,'unverified');
+    assert.equal(data.risk.spendable,null);
+    assert.equal(data.sellPaths.length,1);
+  }
+});
+
+test('live / derive XLM pair IDs from two archived pools and both XDR credit widths', async () => {
+  for (const p of [A,B]) assert.equal(await poolId(p.code,p.issuer),p.id);
+  // Independent vectors from Python struct.pack, base64.b32decode and SHA-256.
+  for (const [code,issuer,id] of [
+    ['F',A.issuer,'25fc18f7073ecdb7005db0f7459905fae4a0c2a140dba5c1e96c12e03ba3e589'],
+    ['uSd4',A.issuer,'49318d6a1915cfb2b62518f139d2318c6abbc4b2eb2dd6e62e886664fe83d53b'],
+    ['uSd4',B.issuer,'f807c8017d7d9ccab93bbd7af46927738bff91aa56a5ef6fe111c474608b4030'],
+    ['ABCDE',B.issuer,'d6fcba6ec18f86f5f9a05740f7e3512b5a4feffa22ddee0b4c680d5d4e7e8250'],
+    ['ABCDEFGHIJKL',B.issuer,'8de02dfc0daf3941645356485b7134ba3eeef8b6202da2ecb679ea14236a0853']
+  ]) assert.equal(await poolId(code,issuer),id);
+  assert.notEqual(await poolId('FLUTTER',A.issuer),await poolId('Flutter',A.issuer));
+  for (const code of ['', 'A'.repeat(13), 'a,b', 'ABC ', null]) await assert.rejects(poolId(code,A.issuer),/INPUT/);
+  await assert.rejects(poolId(A.code,A.issuer.slice(0,-1)+'0'),/INPUT/);
+});
+
 // A synthetic response factory with a per-request patch hook. The ledger lookup
 // always receives a fixed sequence/hash from the archive.
 function mockHorizon(t, params, patch = () => ({})) {
@@ -254,6 +282,17 @@ test('live / GET-only coherent read returns matching ledger evidence and optiona
   assert.equal(data.holderCoverage,'sufficient');
   assert.deepEqual(calls.map(c=>c.index),[0,1,2,3,4,-1]);
   assert.ok(calls.every(c => c.signal===control.signal));
+});
+
+test('live / reject a well-formed ID from another pool before returning a quote', async t => {
+  let pools=[{...A.poolRecord,id:B.id}];
+  const calls=mockHorizon(t,args,i=>i===1?{body:envelope(pools)}:{});
+  await assert.rejects(query(args),/POOL_ID/);
+  assert.equal(calls.some(c=>c.index===-1),false);
+  pools=[{...A.poolRecord,reserves:A.poolRecord.reserves.toReversed()}];
+  assert.equal((await query(args)).pool.id,A.id);
+  pools=[];
+  assert.equal((await query(args)).pool,null);
 });
 
 test('live / transient skew discards the entire first round', async t => {

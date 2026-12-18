@@ -108,6 +108,38 @@ test('the wire rejects sub-basis-point values even if binary parsing would hide 
   }
 });
 
+test('quantity and tolerance accept whole values in exact decimal and exponent forms', () => {
+  const tokens = [
+    ['1.00e+2','2000e-2'], ['2e2','9.0e1'], ['0.0001E+4','1.00000000'],
+    ['1'+'0'.repeat(400)+'e-398','20.0000000000000000000']
+  ];
+  const frames = exchange(...tokens.map(([quantity,tolerance],id)=>JSON.stringify(call(id))
+    .replace('"quantity":100','"quantity":'+quantity)
+    .replace('"tolerancePct":20','"tolerancePct":'+tolerance)));
+  assert.equal(frames.length,tokens.length);
+  for(const [i,frame] of frames.entries()) {
+    assert.equal(frame.result.isError,false);
+    const row=frame.result.structuredContent.results[0].assessment;
+    assert.equal(row.quantity,Number(tokens[i][0]));
+    assert.equal(row.tolerancePct,Number(tokens[i][1]));
+  }
+});
+
+test('fractional or out-of-range integers cannot pass by binary rounding on the wire', () => {
+  const tokens = ['100.00000000000000001','19.99999999999999999','0.99999999999999999999',
+    '2.00000000000000001e1','899999999999999999999e-19','1e-500','-1e-500','1e500',
+    '90.000000000000000001','200.000000000000000001','1e'+'9'.repeat(1000)];
+  const requests = tokens.flatMap((token,index)=>['quantity','tolerancePct'].map((key,i)=>
+    JSON.stringify(call(2*index+i)).replace('"'+key+'":'+args[key],'"'+key+'":'+token)));
+  const replies=exchange(...requests,call(requests.length));
+  assert.equal(replies.length,requests.length+1);
+  for(const frame of replies.slice(0,-1)) {
+    assert.equal(frame.result.isError,true);
+    assert.equal(frame.result.structuredContent,undefined);
+  }
+  assert.equal(replies.at(-1).result.isError,false);
+});
+
 test('legacy init, notification, ping, scoped simulation and stress case', () => {
   const frames = exchange(
     request(0, 'initialize', { protocolVersion: '2025-11-25', clientInfo: { name: 'test', version: '1' }, capabilities: {} }),
