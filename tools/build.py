@@ -13,7 +13,8 @@ def render():
         page=page.replace('/*'+key.upper()+'*/',data)
     page=page.replace('/*PROOFS*/',json.dumps(json.loads(read('evidence/attestations.json')),separators=(',',':')).replace('<',r'\u003c'))
     page=page.replace('/*PUBLISHED*/',json.dumps(json.loads(read('evidence/published.json')),separators=(',',':')).replace('<',r'\u003c'))
-    program='\n'.join(read('src/'+module+'.js') for module in ('core','limit','risk','live','receipt','offline','margin','payment','app'))
+    page=page.replace('/*ROUTES*/',json.dumps(json.loads(read('evidence/routes.json')),separators=(',',':')).replace('<',r'\u003c'))
+    program='\n'.join(read('src/'+module+'.js') for module in ('core','limit','risk','live','receipt','offline','margin','payment','compare','app'))
     if '</script' in program.lower():
         raise ValueError('Unsafe embedded script')
     return page.replace('/*STYLE*/',read('src/app.css')).replace('/*PROGRAM*/',program)
