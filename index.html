@@ -128,6 +128,36 @@ nav button{font-size:13px;padding:9px 4px}.pad,.chartpanel,.controls{padding:15p
 .proofChecks>div{display:flex;flex-direction:column;align-items:flex-start;gap:8px;font-size:13px;color:var(--soft)}
 .proofChecks button{font-weight:600;min-height:42px}
 @media(max-width:600px){.proofChecks{grid-template-columns:1fr}.proofChecks button{width:100%}}
+/* Absolute payout check */
+.payout{display:grid;grid-template-columns: minmax(270px,.83fr) minmax(0,2fr);gap:18px;align-items:start}
+#payView,.payCard,.payHeading{min-width:0;overflow-wrap:anywhere}
+.payForm{gap:17px}
+.payForm [aria-invalid=true]{border-color:var(--red)}
+#payChoices button{font-size:12px;min-height:34px}
+#payExport:disabled{cursor:default}
+.payHeading .compact{margin-top:5px}
+.payHeading .between,.payCard .between{flex-wrap:wrap}
+.payCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.payCards.one{grid-template-columns:1fr}
+.payCard{--c:var(--mint);padding:21px}
+.payCard+.payCard{--c:var(--purple)}
+.payCard .mono{margin:8px 0 16px;font-size:12px}
+.payCard .dot{margin-right:4px}
+.payOutput{font-size:clamp(23px,2.55vw,34px);line-height:1.26;letter-spacing:-.043em;font-weight:625}
+.payOutput small{font-size:14px;letter-spacing:0}
+.payBar{height:5px;background:#283347;border-radius:4px;margin:12px 0 9px;overflow:hidden}
+.payBar span{display:block;background:var(--c);height:100%;border-radius:4px}
+.payDelta{font-size:13px;font-weight:550;margin-bottom:10px}
+.payCard .kv{font-size:13px;flex-wrap:wrap;gap:4px}
+.payCard .kv strong{font-size:13px;margin-left:auto}
+.need{padding:10px 12px;border-radius:9px;background:var(--sub);margin-top:16px}
+.need strong{font-weight:620;font-size:16px;color:var(--c)}
+.payFoot{margin:12px 0 0}
+#payView button,.wallet button{white-space:normal}
+@media(min-width:851px) and (max-width:1024px){.payCard{padding:14px}nav button{font-size:13px;padding:8px 6px}.payForm{padding:16px}.net{display:none}}
+@media(max-width:850px){.payout{grid-template-columns:1fr}.payForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.payForm>.between,.payForm .compact,.payForm .small{grid-column:1/-1}.payForm hr{display:none}.payForm #payChoices{align-self:center;flex-wrap:wrap}.payForm #payChoices button{min-width:57px}}
+@media(max-width:620px){.bar nav{display:grid;grid-template-columns:1fr 1fr}.payCards{grid-template-columns:1fr}.payForm>div:not(.between){grid-column:1/-1}.payCard{padding:17px}.payOutput{font-size:29px}.payForm input[type=text]{font-size:16px}.payForm label{font-size:12px}.payForm .small{display:none}.paySource button{white-space:normal}.payForm label[for="payQty"],.payForm label[for="payMinimum"]{display:flex;flex-direction:column;justify-content:space-between;overflow-wrap:anywhere}}
+.payCard[data-pass=false] .payBar span{background:var(--warn)}
 </style>
 </head>
 <body>
@@ -225,6 +255,63 @@ const Published=[{"hash":"1fc582082012310c735315d5a2425e302610441951111119c3f876
   globalThis.ExitCore=Object.freeze({UNIT,units,decimal,createPool,assess,assessAtBp});
 })();
 
+/* An absolute payout target for one constant-product pool. All amounts use
+ * the asset's seven-decimal precision. No account, order book or network fee.
+ */
+(() => {
+  'use strict';
+  const { units, decimal, createPool } = globalThis.ExitCore;
+  const MAX = (1n << 63n) - 1n;
+  const BPS = 10000n;
+  const ceilDiv = (a, b) => (a + b - 1n) / b;
+
+  function requiredInput(pool, target, removedBp) {
+    // Reserves stay rational in units of 1/10000 of an atomic unit.
+    const kept = BPS - BigInt(removedBp);
+    const x = units(pool.reserveIn) * kept;
+    const y = units(pool.reserveOut) * kept;
+    const payout = BPS * target;
+    if (y <= payout) return null;
+
+    // Smallest q such that (x + q * feeFactor) * (y - payout) >= x * y.
+    // The full input, including its fee, must fit in the new reserve.
+    const feeFactor = BPS - BigInt(pool.feeBp);
+    const q = ceilDiv(x * payout, feeFactor * (y - payout));
+    return q + ceilDiv(x, BPS) <= MAX ? decimal(q) : null;
+  }
+
+  function analyze(pool, quantity, minimum, removedBp) {
+    if (!Number.isSafeInteger(removedBp) || removedBp < 0 || removedBp > 10000) throw Error('RANGE');
+    const q = units(quantity), target = units(minimum);
+    if (!q) throw Error('QUANTITY');
+    if (!target) throw Error('MINIMUM');
+    const model = createPool(pool);
+    // An overflowing baseline invalidates the comparison, even if a smaller
+    // reserve would give the input enough room after the hypothetical shock.
+    const baseline = model.output(q, 0), output = model.output(q, removedBp);
+    const passes = output >= target;
+    let breakpoint = null;
+    if (baseline >= target) {
+      // Output cannot rise as both reserves shrink. With no liquidity left,
+      // every positive target fails. Equal outputs may span several steps.
+      let good = 0, bad = 10000;
+      while (bad - good > 1) {
+        const mid = (good + bad) >> 1;
+        if (model.output(q, mid) >= target) good = mid;
+        else bad = mid;
+      }
+      breakpoint = good;
+    }
+    return {
+      quantity: decimal(q), minimum: decimal(target), removedBp,
+      output: decimal(output), passes, gap: decimal(passes ? output - target : target - output),
+      breakpoint, requiredQuantity: requiredInput(pool, target, removedBp), baseline: decimal(baseline)
+    };
+  }
+
+  globalThis.ExitLimit = Object.freeze({ analyze });
+})();
+
 /* Stellar classic issued assets only. Pure functions, no network or signer. */
 (() => {
   'use strict';
@@ -234,13 +321,13 @@ const Published=[{"hash":"1fc582082012310c735315d5a2425e302610441951111119c3f876
 
   // SEP-23. Only a public Ed25519 account ID (G...) is accepted here.
   // This checks formatting and transmission errors, not account ownership.
-  function isAccountId(value) {
-    if (typeof value !== 'string' || value.length !== 56 || value[0] !== 'G') return false;
+  function publicKeyBytes(value) {
+    if (typeof value !== 'string' || value.length !== 56 || value[0] !== 'G') return null;
     const bytes = new Uint8Array(35);
     let offset = 0, pending = 0, bits = 0;
     for (const ch of value) {
       const digit = base32.indexOf(ch);
-      if (digit < 0) return false;
+      if (digit < 0) return null;
       pending = (pending << 5) | digit;
       bits += 5;
       if (bits >= 8) {
@@ -249,7 +336,7 @@ const Published=[{"hash":"1fc582082012310c735315d5a2425e302610441951111119c3f876
         pending &= (1 << bits) - 1;
       }
     }
-    if (bytes[0] !== (6 << 3)) return false;
+    if (bytes[0] !== (6 << 3)) return null;
     // CRC16-XModem over version + key, recorded little-endian.
     let crc = 0;
     for (let i = 0; i < 33; i++) {
@@ -258,7 +345,12 @@ const Published=[{"hash":"1fc582082012310c735315d5a2425e302610441951111119c3f876
         crc = ((crc << 1) ^ ((crc & 0x8000) ? 0x1021 : 0)) & 0xffff;
       }
     }
-    return crc === (bytes[33] | (bytes[34] << 8));
+    if (crc !== (bytes[33] | (bytes[34] << 8))) return null;
+    return bytes.slice(1, 33);
+  }
+
+  function isAccountId(value) {
+    return publicKeyBytes(value) !== null;
   }
 
   function accountId(raw) {
@@ -314,15 +406,19 @@ const Published=[{"hash":"1fc582082012310c735315d5a2425e302610441951111119c3f876
       result.holder = 'issuer';
       return result;
     }
-    // Every existing classic account has at least its native balance.
-    // An empty array indicates incomplete data, not proof of an absent line.
+    // A complete classic account has exactly one native XLM balance.
+    // Do not infer either sufficient inventory or a missing trustline from a partial response.
     if (!Array.isArray(holderAccount.balances) || !holderAccount.balances.length) return result;
 
-    let line = null;
+    let line = null, nativeSeen = false;
     for (const item of holderAccount.balances) {
       if (!item || typeof item !== 'object') return result;
       if (item.asset_type === 'native' || item.asset_type === 'liquidity_pool_shares') {
         if (item.asset_code != null || item.asset_issuer != null) return result;
+        if (item.asset_type === 'native') {
+          if (nativeSeen || parseAmount(item.balance) === null) return result;
+          nativeSeen = true;
+        }
         continue;
       }
       if (!validCode(item.asset_code) || item.asset_type !== assetType(item.asset_code) ||
@@ -331,6 +427,7 @@ const Published=[{"hash":"1fc582082012310c735315d5a2425e302610441951111119c3f876
       if (line) return result;  // Two entries for one trustline are ambiguous.
       line = item;
     }
+    if (!nativeSeen) return result;
     if (!line) {
       result.holder = 'no_line';
       result.spendable = decimal(0n);
@@ -363,7 +460,7 @@ const Published=[{"hash":"1fc582082012310c735315d5a2425e302610441951111119c3f876
     return result;
   }
 
-  globalThis.ExitRisk = Object.freeze({isAccountId, inspect});
+  globalThis.ExitRisk = Object.freeze({isAccountId, publicKeyBytes, inspect});
 })();
 
 /* All network reads are opt-in. The user supplies a classic asset, never a URL. */
@@ -371,7 +468,7 @@ const Published=[{"hash":"1fc582082012310c735315d5a2425e302610441951111119c3f876
   'use strict';
   const base='https://horizon-testnet.stellar.org/';
   const {units,decimal,createPool}=globalThis.ExitCore;
-  const {isAccountId,inspect}=globalThis.ExitRisk;
+  const {isAccountId,publicKeyBytes,inspect}=globalThis.ExitRisk;
   const fail=reason=>{throw Error(reason)};
   const typeOfCode=code=>code.length<=4?'credit_alphanum4':'credit_alphanum12';
   const isHash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
@@ -424,6 +521,26 @@ const Published=[{"hash":"1fc582082012310c735315d5a2425e302610441951111119c3f876
     if(!units(x)||!units(y))return null;
     return {code:asset.code,issuer:asset.issuer,id:r.id,feeBp:r.fee_bp,reserveIn:x,reserveOut:y};
   }
+  // The ID binds the two assets and the fee. It cannot authenticate reserves.
+  // Stellar XDR sorts native before both classic credit asset types.
+  async function poolId(code,issuer){
+    const key=publicKeyBytes(issuer);
+    if(!key||typeof code!=='string'||!/^[a-zA-Z0-9]{1,12}$/.test(code))fail('INPUT');
+    if(!globalThis.crypto?.subtle)fail('CRYPTO');
+    const width=code.length<=4?4:12;
+    // LiquidityPoolParameters: constant-product (0), native (0), credit
+    // type (1 or 2), padded code, Ed25519 (0), public key, fee in bp.
+    const xdr=new Uint8Array(52+width);
+    const view=new DataView(xdr.buffer);
+    view.setUint32(8,width===4?1:2);
+    xdr.set(new TextEncoder().encode(code),12);
+    xdr.set(key,16+width);
+    view.setUint32(48+width,30);
+    const hash=await globalThis.crypto.subtle.digest('SHA-256',xdr);
+    return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
+  }
+  // Synchronous decoding only. query() checks the reported pool ID
+  // against the expected parameters before returning a live observation.
   function combine(records,args){
     validate(args);
     if(!Array.isArray(records)||records.length!==(args.holder?5:4))fail('BAD_DATA');
@@ -477,6 +594,8 @@ const Published=[{"hash":"1fc582082012310c735315d5a2425e302610441951111119c3f876
       const rows=await Promise.all(routes.map(r=>get(r,signal)));
       if(rows.every(r=>r.ledger===rows[0].ledger)){
         const result=combine(rows,args);
+        if(result.pool && result.pool.id!==await poolId(args.code,args.issuer))fail('POOL_ID');
+        signal?.throwIfAborted?.();
         const res=await fetch(base+'ledgers/'+result.ledger,{signal,credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer'});
         if(!res.ok)fail('HTTP '+res.status);
         const chain=await res.json();
@@ -496,7 +615,7 @@ const Published=[{"hash":"1fc582082012310c735315d5a2425e302610441951111119c3f876
     }
     fail('SKEW');
   }
-  globalThis.ExitLive=Object.freeze({query,urls,combine,base});
+  globalThis.ExitLive=Object.freeze({query,urls,combine,poolId,base});
 })();
 
 /* A reproducible description of a wallet preview. No account data or network writes. */
@@ -677,6 +796,142 @@ const Published=[{"hash":"1fc582082012310c735315d5a2425e302610441951111119c3f876
   globalThis.ExitMargin = Object.freeze({ run });
 })();
 
+/* A wallet regression case. Only the pool and its ledger enter the export.
+ * Leaving Live check freezes the sample. It cannot become a live quote here.
+ */
+let paymentInput;
+function selectPaymentArchive(q='100',minimum='80',bp=1902){
+  paymentInput={source:'archive',sample:Archive,q,minimum,bp};
+}
+function selectPaymentSnapshot(data){
+  const {ledger,hash,closedAt,pool,quantity,withdrawalPct}=data;
+  const target=createPool(pool).minimum(units(quantity),state.tol);
+  paymentInput={source:'snapshot',sample:{ledger,hash,closedAt,pools:[pool]},
+    q:quantity,minimum:target>0n&&target<(1n<<63n)?decimal(target):'',bp:withdrawalPct*100};
+}
+function payment(){
+  if(!paymentInput)selectPaymentArchive();
+  const form=paymentInput;
+  const {sample,source}=form;
+  const isArchive=source==='archive';
+  const code=esc(sample.pools[0].code);
+  const decimalInput=(id,label)=>`<label for="${id}">${label}<input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" id="${id}"></label>`;
+  $('root').innerHTML=hero(T('Will the payment clear?','Le montant suffit-il ?'),
+     T('Set a minimum in test XLM. Find the smallest token amount that reaches it after a liquidity withdrawal.',
+       'Fixe un minimum en XLM de test. Calcule la quantité de jetons nécessaire après un retrait de liquidité.'),
+     button('payExport',T('Export payment test ↓','Exporter le test ↓'),'action'))+
+    `<div class="payout">
+      <form class="panel pad payForm" id="payForm">
+        <div class="between"><h2>${T('Payment terms','Conditions')}</h2>${button('payReset',T('Reset','Réinitialiser'),'link')}</div>
+        ${decimalInput('payQty',T('Tokens available','Jetons disponibles')+' · '+code)}
+        ${decimalInput('payMinimum',T('Minimum to receive','Minimum à recevoir')+' · XLM')}
+        ${range('payBp',T('Liquidity removed','Liquidité retirée'),0,10000,form.bp)}</div>
+        <div class="choices" id="payChoices">
+          ${button('payZero',bpText(0))}${button('payPass',bpText(1902))}${button('payFail',bpText(1903))}${button('payHalf',bpText(5000))}
+        </div>
+        <p class="compact">${T('The model removes the same percentage of both reserves. It includes a 0.30% pool fee.','Le modèle réduit les deux réserves du même pourcentage et inclut les frais du pool de 0,30 %.')}</p>
+        <hr>
+        <p class="small">${T('For a different asset, use Live check and select “Test a minimum payout”.','Pour un autre actif, ouvre Analyse en direct et sélectionne « Tester un montant minimum ».')}</p>
+      </form>
+      <section id="payView" aria-live="polite" aria-atomic="true"></section>
+    </div>
+    <div class="actionbar paySource">
+      <span class="compact">${isArchive?T('Testnet archive','Archive Testnet'):T('Frozen Testnet snapshot','Relevé de test figé')} ·
+      ${external(base+'ledgers/'+sample.ledger,'#'+sample.ledger)} · ${esc(sample.closedAt.replace('T',' ').replace('Z',' UTC'))}</span>
+      ${button('payExample',T('Load the 80 XLM example','Charger l’exemple à 80 XLM'),'action')}
+    </div>
+    <details class="panel"><summary>${T('What does this test cover?','Que couvre ce test ?')}</summary>
+      <div class="body">
+        <p>${T('Each result models one pool at a fixed ledger. It ignores order books, alternate paths, network fees and holder permissions. A payout above the minimum cannot guarantee execution. The required quantity is a mathematical threshold.','Chaque résultat simule un pool à un registre donné. Les carnets, les autres routes, les frais réseau et les autorisations du détenteur sont exclus. Le seuil mathématique ne garantit aucune exécution.')}</p>
+        <p>${T('Export a JSON case. With Node.js 22+ at the project root, check the file locally using','Exporte un cas JSON. Avec Node.js 22 ou plus à la racine du projet, vérifie le fichier localement avec')} <code>node tools/check-payment.cjs --verify exit-lens-payment.json</code>.</p>
+        <p>${T('The file contains public pool data and inputs. It omits holder details. Recomputing a frozen snapshot verifies arithmetic only.','Le fichier contient les données publiques du pool et les paramètres, sans données du détenteur. Le recalcul d’un relevé figé vérifie uniquement les calculs.')}</p>
+        ${sample.pools.map(p=>`<div class="idblock mt"><h3>${esc(p.code)} / XLM</h3><code>${esc(p.issuer)}</code><code>${esc(p.id)}</code></div>`).join('')}
+      </div>
+    </details>`;
+  $('payQty').value=exact(form.q);
+  $('payMinimum').value=exact(form.minimum);
+  $('payForm').onsubmit=e=>e.preventDefault();
+  $('payForm').oninput=()=>{
+    form.q=$('payQty').value.trim().replace(',','.');
+    form.minimum=$('payMinimum').value.trim().replace(',','.');
+    form.bp=Number($('payBp').value);update();
+  };
+  $('payExample').onclick=()=>{selectPaymentArchive();payment()};
+  $('payReset').onclick=()=>{Object.assign(form,form.start);payment()};
+  if(!form.start)form.start={q:form.q,minimum:form.minimum,bp:form.bp};
+  const picks=[['payZero',0],['payPass',1902],['payFail',1903],['payHalf',5000]];
+  for(const [id,bp] of picks)$(id).onclick=()=>{form.bp=bp;update()};
+  function update(){
+    setRange('payBp',form.bp,bpText(form.bp));
+    for(const [id,bp] of picks){
+      $(id).classList.toggle('active',bp===form.bp);
+      $(id).setAttribute('aria-pressed',String(bp===form.bp));
+    }
+    const save=$('payExport');
+    save.disabled=true;save.onclick=null;
+    const valid=s=>{try{return units(s)>0n}catch{return false}};
+    $('payQty').setAttribute('aria-invalid',String(!valid(form.q)));
+    $('payMinimum').setAttribute('aria-invalid',String(!valid(form.minimum)));
+    let results;
+    try{
+      results=sample.pools.map(({code,issuer,id,feeBp,reserveIn,reserveOut})=>{
+        const pool={code,issuer,id,feeBp,reserveIn,reserveOut};
+        return {pool,calculation:ExitLimit.analyze(pool,form.q,form.minimum,form.bp)};
+      });
+    }catch(error){
+      const errorText=error.message==='OVERFLOW'?
+        T('Amount or reserve exceeds the supported range.','Montant ou réserve hors limites.'):
+        T('Enter positive amounts with up to seven decimals.','Saisis des montants positifs avec sept décimales au maximum.');
+      $('payView').innerHTML=`<div class="panel pad down" role="alert">${errorText}</div>`;
+      return;
+    }
+    const {ledger,hash,closedAt}=sample;
+    const file={schema:'exit-lens/payment-v1',network:'testnet',source,ledger,hash,closedAt,tradeAuthorized:false,results};
+    save.onclick=()=>download('exit-lens-payment.json',file);save.disabled=false;
+    renderPayments(results,isArchive);
+  }
+  update();
+}
+function renderPayments(results,isArchive){
+  const first=results[0].calculation;
+  const unit=' XLM';
+  const rounded=s=>{const c=(units(s)+50000n)/100000n;return exact((c/100n)+'.'+String(c%100n).padStart(2,'0'))};
+  const fixed=s=>exact(s.replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,''));
+  const close=results.find(({calculation:r})=>rounded(r.output)===rounded(r.minimum)&&r.output!==r.minimum);
+  const title=isArchive?T('Two issuers, one target','Deux émetteurs, un objectif'):T('Frozen pool simulation','Simulation sur relevé figé');
+  const lead=close?T('Rounding hides the difference','L’arrondi masque l’écart'):title;
+  const subtitle=close?
+    T('The target and the modeled payout for ','Le seuil et la sortie simulée pour ')+
+      (isArchive?(close===results[0]?'A':'B'):esc(close.pool.code))+
+      T(' both round to ',' s’arrondissent tous deux à ')+rounded(first.minimum)+
+      T(' XLM. The full seven decimals determine the result.',' XLM. Les sept décimales déterminent le résultat.'):
+    isArchive?T('Each issuer is a separate asset. You cannot combine the two balances.','Les jetons des deux émetteurs sont distincts. Leurs soldes ne se cumulent pas.'):
+    T('Uses a saved pool state. Permissions, balances and live quotes are excluded.','Calcul sur réserves figées, sans les droits, soldes ni devis en direct.');
+  $('payView').innerHTML=`<article class="panel pad payHeading"><div class="between"><h2>${lead}</h2>${chip(T('Simulation','Simulation'))}</div>
+    <p class="compact">${subtitle}</p></article>
+    <div class="payCards ${isArchive?'':'one'}">${results.map(({pool,calculation:r},i)=>{
+      const u=esc(pool.code), style=r.passes?'ok':'bad';
+      const msg=r.passes?T('Minimum met','Seuil atteint'):T('Below minimum','Sous le seuil');
+      const sign=r.passes?'+':'−';
+      const fraction=r.passes?100:Number(units(r.output)*10000n/units(r.minimum))/100;
+      const limit=r.breakpoint===null?T('Already short at 0%','Insuffisant à 0 %'):bpText(r.breakpoint);
+      const req=r.requiredQuantity===null?T('Unreachable','Inaccessible'):fixed(r.requiredQuantity)+' '+u;
+      return `<article class="panel pad payCard" data-pool="${i}" data-pass="${r.passes}">
+        <div class="between"><h3><span class="dot"></span> ${isArchive?(i?'Pool B':'Pool A'):u}</h3>${chip(msg,style)}</div>
+        <div class="mono muted">${u} · ${esc(short(pool.issuer))}</div>
+        <div class="payOutput">${exact(r.output)} <small>XLM</small></div>
+        <div class="payBar"><span style="width:${fraction}%"></span></div>
+        <div class="payDelta ${r.passes?'gain':'down'}">${sign}${exact(r.gap)} XLM ${T('vs target','par rapport au seuil')}</div>
+        ${kv(T('Minimum','Seuil'),fixed(r.minimum)+unit)}
+        ${kv(T('Before withdrawal','Avant retrait'),fixed(r.baseline)+unit)}
+        ${kv(T('Max. withdrawal','Retrait maximal'),limit)}
+        <div class="need"><div class="compact">${T('Minimum tokens required','Quantité minimale requise')}</div>
+          <strong>${req}</strong></div>
+      </article>`;
+    }).join('')}</div>
+    <p class="compact payFoot">${T('Pool math only. No account checks, network fees or other routes.','Calcul limité au pool, hors contraintes de compte, frais réseau et autres routes.')}</p>`;
+}
+
 
 const $=id=>document.getElementById(id);
 const {units,decimal,UNIT,assessAtBp,createPool}=ExitCore;
@@ -709,12 +964,12 @@ function mount(){
   observer?.disconnect();controller?.abort();controller=null;clearTimeout(expiry);
   document.documentElement.lang=state.lang;
   $('head').innerHTML=`<div class="bar"><div class="logo"><i class="symbol"></i>Exit Lens</div>
-    <nav aria-label="${T('Views','Vues')}">${mark('stress',T('Stress test','Simulation'))}${mark('live',T('Live check','Analyse en direct'))}${mark('replay',T('Trade replay','Relecture'))}</nav>
+    <nav aria-label="${T('Views','Vues')}">${mark('stress',T('Stress test','Simulation'))}${mark('payment',T('Payment check','Paiement'))}${mark('live',T('Live check','Analyse en direct'))}${mark('replay',T('Trade replay','Relecture'))}</nav>
     <div class="row"><span class="net">Stellar Testnet</span>
       <div class="lang">${['en','fr'].map(lang=>button(lang,lang.toUpperCase(),lang===state.lang?'active':'')).join('')}</div>
     </div></div>`;
   $('foot').innerHTML=`<div>${T('Test assets have no monetary value. Read-only. No wallet connection, signing or trading.','Les actifs de test n’ont aucune valeur monétaire. Lecture seule, sans connexion de portefeuille, signature ni ordre.')}</div>`;
-  for(const id of ['stress','live','replay']) $(id).onclick=()=>{if(id===state.tab)return;state.tab=id;mount()};
+  for(const id of ['stress','payment','live','replay']) $(id).onclick=()=>{if(id===state.tab)return;if(state.tab==='live')lastConfig=readForm();state.tab=id;mount()};
   for(const lang of ['en','fr']) $(lang).onclick=()=>{
     if(state.lang===lang)return;
     const values=state.tab==='live'?readForm():null;
@@ -724,7 +979,7 @@ function mount(){
     if(opened&&$('evidence'))$('evidence').open=true;
     if(showedProofs&&$('proofPanel'))$('proofPanel').open=true;
   };
-  if(state.tab==='stress')stress();else if(state.tab==='live')live();else replay();
+  if(state.tab==='stress')stress();else if(state.tab==='live')live();else if(state.tab==='payment')payment();else replay();
 }
 function range(id,label,min,max,value,step=1){
   return `<div><div class="between"><label for="${id}">${label}</label><output id="${id}Out" for="${id}"></output></div><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}">`;
@@ -852,8 +1107,13 @@ function paintWallet(results){
       <p class="compact">${T('Difference','Écart')} <b>${exact(r.excessXlm)} XLM</b> · ${T('Marker at ','Repère à ')}${fmt(r.minimumXlm)} XLM</p></div>`;
     }).join('')}</div>
     <div class="actionbar"><span class="compact">${T('Hypothetical wallet preview. No wallet app is being tested.','Exemple de calcul théorique, sans évaluation d’un portefeuille particulier.')}</span>
-    ${button('tryWallet',T('Load 100-token example','Exemple de 100 jetons'),'action')}</div>`;
+    <div class="meta">${button('tryWallet',T('Load 100-token example','Exemple de 100 jetons'),'action')}
+    ${button('fromStress',T('Test this minimum →','Tester ce minimum →'),'action')}</div></div>`;
   $('tryWallet').onclick=()=>$('reset').click();
+  $('fromStress').onclick=()=>{
+    selectPaymentArchive(String(state.q),results[0].minimumXlm,state.bp);
+    state.tab='payment';mount();window.scrollTo(0,0);
+  };
 }
 function draw(results){
   const el=$('graph');if(!el)return;
@@ -950,16 +1210,16 @@ function empty(){
    'L’adresse publique facultative sert à lire les droits et le solde disponible sur cette ligne de confiance. Laisse ce champ vide pour analyser uniquement le marché.')}</p>`;
 }
 function live(){
-  const input=(key,label,placeholder,limit)=>`<label>${label}<input type="text" id="${key}" maxlength="${limit}" placeholder="${placeholder}" autocomplete="off" spellcheck="false" autocapitalize="off"></label>`;
+  const input=(key,label,placeholder)=>`<label>${label}<input type="text" id="${key}" placeholder="${placeholder}" autocomplete="off" spellcheck="false" autocapitalize="off"></label>`;
   $('root').innerHTML=hero(T('Check a Stellar asset','Analyser un actif Stellar'),
    T('Look up a classic asset by code and issuer. All network requests go to Stellar Testnet.',
    'Recherche un actif classique par code et émetteur. Seul le réseau de test Stellar est interrogé.'))+
    `<div class="livegrid">
    <form id="lookup" autocomplete="off" class="panel pad">
    <div class="between"><h2>${T('Market','Marché')}</h2><div class="meta">${button('loadA','Pool A')}${button('loadB','Pool B')}</div></div>
-   <div class="formgrid">${input('symbol',T('Asset code','Code du jeton'),'FLUTTER',12)}${input('qty',T('Quantity','Quantité'),'100',22)}</div>
-   ${input('issuer',T('Issuer · public address','Émetteur · adresse publique'),'G…',100)}
-   ${input('holder',T('Holder · optional public address','Détenteur · adresse publique facultative'),'G…',100)}
+   <div class="formgrid">${input('symbol',T('Asset code','Code du jeton'),'FLUTTER')}${input('qty',T('Quantity','Quantité'),'100')}</div>
+   ${input('issuer',T('Issuer · public address','Émetteur · adresse publique'),'G…')}
+   ${input('holder',T('Holder · optional public address','Détenteur · adresse publique facultative'),'G…')}
    <div class="between">${button('sample',T('Use sample holder','Compte exemple'),'link')}${button('clear',T('Clear holder','Effacer le compte'),'link')}</div>
    ${range('remove',T('Simulate withdrawal','Retrait simulé'),0,90,50,5)}</div>
    <button id="submit" class="primary" type="submit">${T('Check on Testnet','Interroger le Testnet')} →</button>
@@ -997,6 +1257,8 @@ function live(){
       const code=error.message;
       const msg=['INPUT','QUANTITY','DECIMAL','OVERFLOW'].includes(code)?
         T('Check the code, the 56-character G addresses and a positive quantity with at most seven decimals.','Vérifie le code, les adresses G de 56 caractères et la quantité positive de sept décimales au maximum.'):
+        code==='POOL_ID'?T('Pool ID does not match this asset and issuer.','L’identifiant du pool ne correspond pas au jeton et à son émetteur.'):
+        code==='CRYPTO'?T('Use HTTPS or localhost in a browser with Web Crypto to validate the pool.','Utilise HTTPS ou localhost avec un navigateur compatible Web Crypto pour vérifier le pool.'):
         code==='STALE'?T('Snapshot outside the freshness window. Check your clock and retry.','Relevé trop ancien ou daté du futur. Vérifie ton horloge et réessaie.'):
         code==='HTTP 404'?T('A Testnet account or ledger was not found. The network may have reset.','Compte ou registre de test introuvable. Une réinitialisation est possible.'):
         code==='SKEW'||code==='LEDGER'?T('The data could not be tied to a single ledger. Try again.','Les données ne correspondent pas à un registre unique. Réessaie.'):
@@ -1058,11 +1320,22 @@ function showLive(d){
     kv(T('After removing ','Après retrait de ')+bpText(d.withdrawalPct*100),exact(d.stressedPoolXlm)+' XLM'):
     '<p class="muted">'+T('No supported direct XLM pool returned.','Aucun pool direct XLM compatible reçu.')+'</p>'}
     ${pressure(d)}
+    ${d.pool?button('toPayment',T('Test a minimum payout →','Tester un montant minimum →'),'action mt'):''}
     <details class="panel"><summary>${T('Inspect routes','Examiner les routes')} · ${d.buyPaths.length+d.sellPaths.length}</summary>
     <div class="body"><b>${T('Sell via','Vente via')}</b>${pathList(d.sellPaths)}<br><b>${T('Buy via','Achat via')}</b>${pathList(d.buyPaths)}
     <p class="small mt">${T('Direct paths may use the order book, a pool or both. Paths can overlap and are never added together.','Une route directe peut utiliser le carnet, le pool ou les deux. Des routes peuvent se recouper. Leurs montants ne sont jamais additionnés.')}</p></div></details>
     <div class="actionbar">${external(base+'accounts/'+d.issuer,T('Issuer','Émetteur'))}${d.pool?external(base+'liquidity_pools/'+d.pool.id,'Pool'):''}${button('saveLive',T('Export result ↓','Exporter le résultat ↓'))}</div>`;
-  $('saveLive').onclick=()=>Date.now()-Date.parse(d.closedAt)>=60000?expire():download('exit-lens-testnet-'+d.ledger+'.json',{...d,tolerancePct:state.tol,
+  function stillFresh(){
+    const age=Date.now()-Date.parse(d.closedAt);
+    if(fetched!==d || age>=60000 || age< -15000){expire();return false}
+    return true;
+  }
+  if(d.pool)$('toPayment').onclick=()=>{
+    if(!stillFresh())return;
+    selectPaymentSnapshot(d);
+    state.tab='payment';mount();window.scrollTo(0,0);
+  };
+  $('saveLive').onclick=()=>stillFresh()&&download('exit-lens-testnet-'+d.ledger+'.json',{...d,tolerancePct:state.tol,
     maxTotalWithdrawalBp:d.pool?createPool(d.pool).breakpoint(units(d.quantity),state.tol):null,tradeAuthorized:false});
 }
 function reproduce(r){
