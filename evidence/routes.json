@@ -1,0 +1,65 @@
+{
+  "ledger": 6318303,
+  "hash": "9a3c9db0e82ea56128d77525d3cda754359d5d90bb031842ebfc9c3b88a0f748",
+  "closedAt": "2026-12-18T17:32:50Z",
+  "code": "ARS",
+  "issuer": "GDMVY5CPSEY6IDQBEX7KMJSOVFNHMOMT5QY4MTOCSDFORV24AOFYDDGS",
+  "quantity": "1.0000000",
+  "url": "https://horizon-testnet.stellar.org/paths/strict-send?source_asset_type=credit_alphanum4&source_asset_code=ARS&source_asset_issuer=GDMVY5CPSEY6IDQBEX7KMJSOVFNHMOMT5QY4MTOCSDFORV24AOFYDDGS&source_amount=1&destination_assets=native",
+  "records": [
+    {
+      "source_asset_type": "credit_alphanum4",
+      "source_asset_code": "ARS",
+      "source_asset_issuer": "GDMVY5CPSEY6IDQBEX7KMJSOVFNHMOMT5QY4MTOCSDFORV24AOFYDDGS",
+      "source_amount": "1.0000000",
+      "destination_asset_type": "native",
+      "destination_amount": "0.0731902",
+      "path": [
+        {
+          "asset_type": "credit_alphanum4",
+          "asset_code": "EXT",
+          "asset_issuer": "GDMVY5CPSEY6IDQBEX7KMJSOVFNHMOMT5QY4MTOCSDFORV24AOFYDDGS"
+        }
+      ]
+    },
+    {
+      "source_asset_type": "credit_alphanum4",
+      "source_asset_code": "ARS",
+      "source_asset_issuer": "GDMVY5CPSEY6IDQBEX7KMJSOVFNHMOMT5QY4MTOCSDFORV24AOFYDDGS",
+      "source_amount": "1.0000000",
+      "destination_asset_type": "native",
+      "destination_amount": "0.0693380",
+      "path": [
+        {
+          "asset_type": "credit_alphanum4",
+          "asset_code": "EUR",
+          "asset_issuer": "GDMVY5CPSEY6IDQBEX7KMJSOVFNHMOMT5QY4MTOCSDFORV24AOFYDDGS"
+        }
+      ]
+    },
+    {
+      "source_asset_type": "credit_alphanum4",
+      "source_asset_code": "ARS",
+      "source_asset_issuer": "GDMVY5CPSEY6IDQBEX7KMJSOVFNHMOMT5QY4MTOCSDFORV24AOFYDDGS",
+      "source_amount": "1.0000000",
+      "destination_asset_type": "native",
+      "destination_amount": "0.0690582",
+      "path": [
+        {
+          "asset_type": "credit_alphanum4",
+          "asset_code": "USDy",
+          "asset_issuer": "GDMVY5CPSEY6IDQBEX7KMJSOVFNHMOMT5QY4MTOCSDFORV24AOFYDDGS"
+        }
+      ]
+    },
+    {
+      "source_asset_type": "credit_alphanum4",
+      "source_asset_code": "ARS",
+      "source_asset_issuer": "GDMVY5CPSEY6IDQBEX7KMJSOVFNHMOMT5QY4MTOCSDFORV24AOFYDDGS",
+      "source_amount": "1.0000000",
+      "destination_asset_type": "native",
+      "destination_amount": "0.0666969",
+      "path": []
+    }
+  ]
+}
