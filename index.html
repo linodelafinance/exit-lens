@@ -158,6 +158,25 @@ nav button{font-size:13px;padding:9px 4px}.pad,.chartpanel,.controls{padding:15p
 @media(max-width:850px){.payout{grid-template-columns:1fr}.payForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.payForm>.between,.payForm .compact,.payForm .small{grid-column:1/-1}.payForm hr{display:none}.payForm #payChoices{align-self:center;flex-wrap:wrap}.payForm #payChoices button{min-width:57px}}
 @media(max-width:620px){.bar nav{display:grid;grid-template-columns:1fr 1fr}.payCards{grid-template-columns:1fr}.payForm>div:not(.between){grid-column:1/-1}.payCard{padding:17px}.payOutput{font-size:29px}.payForm input[type=text]{font-size:16px}.payForm label{font-size:12px}.payForm .small{display:none}.paySource button{white-space:normal}.payForm label[for="payQty"],.payForm label[for="payMinimum"]{display:flex;flex-direction:column;justify-content:space-between;overflow-wrap:anywhere}}
 .payCard[data-pass=false] .payBar span{background:var(--warn)}
+.pathcase {margin:20px 0 0;padding-top:18px;border-top:1px solid var(--line);min-width:0;overflow-wrap:anywhere}
+.pathcase:first-child {margin:0;padding:0;border:none}
+.pathcase .between,.pathcontrols,.pathverdict{flex-wrap:wrap}
+.pathcontrols,.pathverdict{display:flex;align-items:end;justify-content:space-between;gap:12px}
+.pathcontrols {margin:18px 0 21px}
+.pathcontrols label{flex:1;min-width:146px;font-size:13px;color:var(--soft)}
+.pathcontrols input{font-family:var(--mono);max-width:230px}
+.pathcontrols [aria-invalid=true]{border-color:var(--red)}
+.pathcontrols button,.pathcase .link{white-space:normal}
+.pathrow{font-size:14px;padding:7px 0}
+.pathrow .pill{min-width:63px;margin-left:6px;justify-content:center}
+.pathrow.removed{opacity:.6;text-decoration:line-through}
+.pathbar{height:6px;margin:9px 0;border-radius:4px;background:#293448;position:relative}
+.pathbar div {height:100%;border-radius:4px}
+.pathbar i{position:absolute;height:14px;top:-4px;width:2px;background:white;transform:translateX(-2px);box-shadow:0 0 0 1px #0e1520}
+.pathverdict{border-radius:10px;background:var(--sub);padding:14px 16px;font-size:14px}
+.pathverdict span{color:var(--soft)}
+.pathcase .mono{margin-bottom:6px}
+@media(max-width:600px){.pathcontrols input{max-width:none}.pathcontrols button{width:100%}.pathrow .between{gap:4px}.pathrow strong{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -171,6 +190,7 @@ const Archive={"network":"testnet","ledger":6315592,"closedAt":"2026-12-18T13:46
 const Replay={"network":"testnet","method":"Prior pool effect + strict-send path payment + post-trade effect","trades":[{"operationId":"27054686192295937","hash":"d6a543e6572e7d9258ed2c492fdb80dd7f0be72fb6c35a01b8082e730b30cea1","ledger":6299160,"closedAt":"2026-12-17T14:57:34Z","ledgerHash":"85459e1ef0d8d44e374e3e88faf07ef97f2e092ce4f74cc31cbd4ae30b143455","transactionUrl":"https://horizon-testnet.stellar.org/transactions/d6a543e6572e7d9258ed2c492fdb80dd7f0be72fb6c35a01b8082e730b30cea1","operationUrl":"https://horizon-testnet.stellar.org/operations/27054686192295937?join=transactions","effectsUrl":"https://horizon-testnet.stellar.org/operations/27054686192295937/effects?limit=200","priorEffectsUrl":"https://horizon-testnet.stellar.org/liquidity_pools/e43ad412e5b2cdaac9fc110e3273617b11494f60907c0ad6c94a29a87ddee10d/effects?order=desc&cursor=27054686192295937-1&limit=10","ledgerUrl":"https://horizon-testnet.stellar.org/ledgers/6299160","pool":"e43ad412e5b2cdaac9fc110e3273617b11494f60907c0ad6c94a29a87ddee10d","poolUrl":"https://horizon-testnet.stellar.org/liquidity_pools/e43ad412e5b2cdaac9fc110e3273617b11494f60907c0ad6c94a29a87ddee10d","previousEffect":"26980421912764417-3","currentEffect":"27054686192295937-3","assetIn":"XLM","assetOut":"USD:GBGGCOWWKUDEUX5FJZZZFSMXTNOJVHFMXWV7YJMQ7C76EPMQH7MGZ3FD","amountIn":"20.0000000","amountOut":"1.9739682","destinationMin":"1.9660723","modelOut":"1.9739682","before":{"in":"2000.3559240","out":"200.0000000"},"after":{"in":"2020.3559240","out":"198.0260318"},"feeBps":30,"route":"direct","transactionFeeXlm":"0.0000100","operationCount":1,"exact":true},{"operationId":"27054690487279617","hash":"b74dc54c3cf4d4e31766604f96f8877c8e584d2b402942e423447591ed3478dc","ledger":6299161,"closedAt":"2026-12-17T14:57:39Z","ledgerHash":"526cb7343586ca2cc299ad60975ff9b1156ab65bca8c75d11d1a692035bdd0d2","transactionUrl":"https://horizon-testnet.stellar.org/transactions/b74dc54c3cf4d4e31766604f96f8877c8e584d2b402942e423447591ed3478dc","operationUrl":"https://horizon-testnet.stellar.org/operations/27054690487279617?join=transactions","effectsUrl":"https://horizon-testnet.stellar.org/operations/27054690487279617/effects?limit=200","priorEffectsUrl":"https://horizon-testnet.stellar.org/liquidity_pools/e43ad412e5b2cdaac9fc110e3273617b11494f60907c0ad6c94a29a87ddee10d/effects?order=desc&cursor=27054690487279617-1&limit=10","ledgerUrl":"https://horizon-testnet.stellar.org/ledgers/6299161","pool":"e43ad412e5b2cdaac9fc110e3273617b11494f60907c0ad6c94a29a87ddee10d","poolUrl":"https://horizon-testnet.stellar.org/liquidity_pools/e43ad412e5b2cdaac9fc110e3273617b11494f60907c0ad6c94a29a87ddee10d","previousEffect":"27054686192295937-3","currentEffect":"27054690487279617-3","assetIn":"USD:GBGGCOWWKUDEUX5FJZZZFSMXTNOJVHFMXWV7YJMQ7C76EPMQH7MGZ3FD","assetOut":"XLM","amountIn":"1.9739682","amountOut":"19.8813586","destinationMin":"19.8018331","modelOut":"19.8813586","before":{"in":"198.0260318","out":"2020.3559240"},"after":{"in":"200.0000000","out":"2000.4745654"},"feeBps":30,"route":"direct","transactionFeeXlm":"0.0000100","operationCount":1,"exact":true},{"operationId":"27124569605193730","hash":"e79c8df808be0f835125b7c7e43c044d7590a9f332bdd82baf771e15ec291ad9","ledger":6315431,"closedAt":"2026-12-18T13:33:30Z","ledgerHash":"c6f497e5747ebc2dcef56c2e58bd4ff63fb2844cbc3f8caa9addb610ef3e1561","transactionUrl":"https://horizon-testnet.stellar.org/transactions/e79c8df808be0f835125b7c7e43c044d7590a9f332bdd82baf771e15ec291ad9","operationUrl":"https://horizon-testnet.stellar.org/operations/27124569605193730?join=transactions","effectsUrl":"https://horizon-testnet.stellar.org/operations/27124569605193730/effects?limit=200","priorEffectsUrl":"https://horizon-testnet.stellar.org/liquidity_pools/c406f70933f7ce6a3f79c78289477a7b448eeb0a12780a8b29162d99a43ff774/effects?order=desc&cursor=27124569605193730-1&limit=10","ledgerUrl":"https://horizon-testnet.stellar.org/ledgers/6315431","pool":"c406f70933f7ce6a3f79c78289477a7b448eeb0a12780a8b29162d99a43ff774","poolUrl":"https://horizon-testnet.stellar.org/liquidity_pools/c406f70933f7ce6a3f79c78289477a7b448eeb0a12780a8b29162d99a43ff774","previousEffect":"27124556720263170-3","currentEffect":"27124569605193730-3","assetIn":"XLM","assetOut":"SCOPE:GAX5KWYRFOIAL55HDI5H7TOIKHGHG6LMUS33VLKAB7Y7LGD3KEQMQ736","amountIn":"5.0000000","amountOut":"19722.8150232","destinationMin":"19525.5868729","modelOut":"19722.8150232","before":{"in":"5025.0000000","out":"19900795.1303192"},"after":{"in":"5030.0000000","out":"19881072.3152960"},"feeBps":30,"route":"direct","transactionFeeXlm":"0.0000200","operationCount":2,"exact":true}],"roundTrip":{"inputXlm":"20.0000000","grossReturnXlm":"19.8813586","networkFeesXlm":"0.0000200","netReturnXlm":"19.8813386","shortfallXlm":"0.1186614","elapsedSeconds":5}};
 const Proofs={"address":"GABDPVLHIMT5SCX3FHR4TOEBYHRZIMMU4JUGDRVMI4PKJD4RGWBESZRW","transactions":[{"hash":"1fc582082012310c735315d5a2425e302610441951111119c3f8765b50f0633a","url":"https://horizon-testnet.stellar.org/transactions/1fc582082012310c735315d5a2425e302610441951111119c3f8765b50f0633a"},{"hash":"7ce5931c81c248cddfc4a3248cdfb0743df733b331ac2abcd503bc65031b299d","url":"https://horizon-testnet.stellar.org/transactions/7ce5931c81c248cddfc4a3248cdfb0743df733b331ac2abcd503bc65031b299d"}]};
 const Published=[{"hash":"1fc582082012310c735315d5a2425e302610441951111119c3f8765b50f0633a","created_at":"2026-12-18T14:32:25Z","ledger":6316138,"fee_charged":"100","source_account":"GABDPVLHIMT5SCX3FHR4TOEBYHRZIMMU4JUGDRVMI4PKJD4RGWBESZRW","source_account_sequence":"27127142290554881","envelope_xdr":"AAAAAgAAAAACN9VnQyfZCvsp48m4gcHjlDGU4mhhxqxHHqSPkTWCSQAAA+gAYF/+AAAAAQAAAAEAAAAAAAAAAAAAAABrJUUbAAAAAAAAAAEAAAAAAAAACgAAABBFeGl0TGVuczp2MTpwYXNzAAAAAQAAACCizrTh94T6k4hZL9B0oX9zg1GzFaAMVJ8tf1SpIAJt6gAAAAAAAAABkTWCSQAAAEC623XYoDQzZ8Ta+T3P5XbZ/3PdKmmqPk5UzgeHTy2SLIIuHb5jvE3pGr19KoKnjA6dELsIqTFgWJ9GVMO0KdIC","result_xdr":"AAAAAAAAAGQAAAAAAAAAAQAAAAAAAAAKAAAAAAAAAAA=","successful":true,"operation_count":1},{"hash":"7ce5931c81c248cddfc4a3248cdfb0743df733b331ac2abcd503bc65031b299d","created_at":"2026-12-18T14:32:45Z","ledger":6316142,"fee_charged":"100","source_account":"GABDPVLHIMT5SCX3FHR4TOEBYHRZIMMU4JUGDRVMI4PKJD4RGWBESZRW","source_account_sequence":"27127142290554882","envelope_xdr":"AAAAAgAAAAACN9VnQyfZCvsp48m4gcHjlDGU4mhhxqxHHqSPkTWCSQAAA+gAYF/+AAAAAgAAAAEAAAAAAAAAAAAAAABrJUUvAAAAAAAAAAEAAAAAAAAACgAAABBFeGl0TGVuczp2MTpmYWlsAAAAAQAAACDK0d0jYPVXsaoABVy7n6MLol89SZncrpTSi0gZ4HNK9wAAAAAAAAABkTWCSQAAAEBOTUW7LvdZccaCYxVHHxbZV4aYd/nc+IxYCVGX7FEKv9IjIgdi70w/C4mrWxkyEuPfyMS2dE7Gz8i5PxCkwh0A","result_xdr":"AAAAAAAAAGQAAAAAAAAAAQAAAAAAAAAKAAAAAAAAAAA=","successful":true,"operation_count":1}];
+const RouteArchive={"ledger":6318303,"hash":"9a3c9db0e82ea56128d77525d3cda754359d5d90bb031842ebfc9c3b88a0f748","closedAt":"2026-12-18T17:32:50Z","code":"ARS","issuer":"GDMVY5CPSEY6IDQBEX7KMJSOVFNHMOMT5QY4MTOCSDFORV24AOFYDDGS","quantity":"1.0000000","url":"https://horizon-testnet.stellar.org/paths/strict-send?source_asset_type=credit_alphanum4&source_asset_code=ARS&source_asset_issuer=GDMVY5CPSEY6IDQBEX7KMJSOVFNHMOMT5QY4MTOCSDFORV24AOFYDDGS&source_amount=1&destination_assets=native","records":[{"source_asset_type":"credit_alphanum4","source_asset_code":"ARS","source_asset_issuer":"GDMVY5CPSEY6IDQBEX7KMJSOVFNHMOMT5QY4MTOCSDFORV24AOFYDDGS","source_amount":"1.0000000","destination_asset_type":"native","destination_amount":"0.0731902","path":[{"asset_type":"credit_alphanum4","asset_code":"EXT","asset_issuer":"GDMVY5CPSEY6IDQBEX7KMJSOVFNHMOMT5QY4MTOCSDFORV24AOFYDDGS"}]},{"source_asset_type":"credit_alphanum4","source_asset_code":"ARS","source_asset_issuer":"GDMVY5CPSEY6IDQBEX7KMJSOVFNHMOMT5QY4MTOCSDFORV24AOFYDDGS","source_amount":"1.0000000","destination_asset_type":"native","destination_amount":"0.0693380","path":[{"asset_type":"credit_alphanum4","asset_code":"EUR","asset_issuer":"GDMVY5CPSEY6IDQBEX7KMJSOVFNHMOMT5QY4MTOCSDFORV24AOFYDDGS"}]},{"source_asset_type":"credit_alphanum4","source_asset_code":"ARS","source_asset_issuer":"GDMVY5CPSEY6IDQBEX7KMJSOVFNHMOMT5QY4MTOCSDFORV24AOFYDDGS","source_amount":"1.0000000","destination_asset_type":"native","destination_amount":"0.0690582","path":[{"asset_type":"credit_alphanum4","asset_code":"USDy","asset_issuer":"GDMVY5CPSEY6IDQBEX7KMJSOVFNHMOMT5QY4MTOCSDFORV24AOFYDDGS"}]},{"source_asset_type":"credit_alphanum4","source_asset_code":"ARS","source_asset_issuer":"GDMVY5CPSEY6IDQBEX7KMJSOVFNHMOMT5QY4MTOCSDFORV24AOFYDDGS","source_amount":"1.0000000","destination_asset_type":"native","destination_amount":"0.0666969","path":[]}]};
 /* Pool math: atomic units, 7 decimal places. No DOM, I/O or wallet. */
 (() => {
   'use strict';
@@ -489,24 +509,48 @@ const Published=[{"hash":"1fc582082012310c735315d5a2425e302610441951111119c3f876
     return {ledger,data:await res.json()};
   }
   function paths(data,asset,q,sell){
+    if(typeof asset?.code!=='string'||!/^[a-zA-Z0-9]{1,12}$/.test(asset.code)||
+      !isAccountId(asset.issuer)||typeof q!=='bigint'||q<=0n||typeof sell!=='boolean')fail('INPUT');
     const rows=data?._embedded?.records;
     if(!Array.isArray(rows)) fail('BAD_DATA');
     const left=sell?'source':'destination',right=sell?'destination':'source';
-    return rows.map(p=>{
+    const routes=new Map();
+    for(const p of rows){
       if(!p||p[left+'_asset_type']!==typeOfCode(asset.code)||p[right+'_asset_issuer']!=null||p[right+'_asset_code']!=null||p[left+'_asset_code']!==asset.code||p[left+'_asset_issuer']!==asset.issuer||
-        p[right+'_asset_type']!=='native'||units(p[left+'_amount'])!==q||!Array.isArray(p.path)||
-        !units(p[right+'_amount'])||p.path.length>5)fail('BAD_DATA');
-      const via=p.path.map(a=>{
-        if(!a)fail('BAD_DATA');
-        if(a.asset_type==='native'&&a.asset_code==null&&a.asset_issuer==null)return 'XLM';
-        if(typeof a.asset_code!=='string'||a.asset_type!==typeOfCode(a.asset_code)||!isAccountId(a.asset_issuer)||!/^[a-zA-Z0-9]{1,12}$/.test(a.asset_code))fail('BAD_DATA');
-        return a.asset_code+':'+a.asset_issuer;
-      });
-      return {xlm:p[right+'_amount'],via};
-    }).sort((a,b)=>{
-      const x=units(a.xlm),y=units(b.xlm);
-      return (x===y?0:x>y?1:-1)*(sell?-1:1);
-    });
+        p[right+'_asset_type']!=='native'||units(p[left+'_amount'])!==q||!Array.isArray(p.path)||p.path.length>5)fail('BAD_DATA');
+      const amount=units(p[right+'_amount']);
+      if(!amount)fail('BAD_DATA');
+      // Native XLM is already an endpoint. Every intermediate must be
+      // credit and distinct from the other endpoint and earlier legs.
+      const seen=new Set([asset.code+':'+asset.issuer]),via=[];
+      for(const a of p.path){
+        if(typeof a?.asset_code!=='string'||a.asset_type!==typeOfCode(a.asset_code)||!isAccountId(a.asset_issuer)||!/^[a-zA-Z0-9]{1,12}$/.test(a.asset_code))fail('BAD_DATA');
+        const id=a.asset_code+':'+a.asset_issuer;
+        if(seen.has(id))fail('BAD_DATA');
+        seen.add(id);
+        via.push(id);
+      }
+      // Both endpoints and the issued quantity are fixed. An identical
+      // sequence cannot justify two conflicting payouts in one snapshot.
+      const key=via.join(',');
+      if(routes.has(key)&&routes.get(key).amount!==amount)fail('BAD_DATA');
+      routes.set(key,{amount,via,key});
+    }
+    return [...routes.values()].sort((a,b)=>{
+      if(a.amount!==b.amount)return (a.amount>b.amount?1:-1)*(sell?-1:1);
+      return a.via.length-b.via.length||(a.key<b.key?-1:a.key>b.key?1:0);
+    }).map(({amount,via})=>({xlm:decimal(amount),via}));
+  }
+  function compareSales(routes){
+    const best=routes[0]??null;
+    const direct=routes.find(r=>!r.via.length)??null;
+    const alternative=routes.find(r=>r.via.length)??null;
+    const gap=route=>decimal(units(best.xlm)-units(route.xlm));
+    return {
+      best,direct,alternative,
+      gainOverDirectXlm:direct&&alternative?gap(direct):null,
+      gapToSecondXlm:routes.length>1?gap(routes[1]):null
+    };
   }
   function marketPool(data,asset){
     const rows=data?._embedded?.records;
@@ -567,7 +611,7 @@ const Published=[{"hash":"1fc582082012310c735315d5a2425e302610441951111119c3f876
       network:'testnet',source:'Horizon',ledger:issuer.ledger,code:args.code,issuer:args.issuer,quantity:decimal(q),
       risk,holderCoverage:risk.holder==='authorized'&&risk.spendable!==null?
         (units(risk.spendable)>=q?'sufficient':'insufficient'):'unverified',
-      sellPaths,buyPaths,pool,withdrawalPct:args.loss,
+      sellPaths,sellRoutes:compareSales(sellPaths),buyPaths,pool,withdrawalPct:args.loss,
       poolOnlyXlm:model?decimal(model.output(q)):null,
       stressedPoolXlm:model?decimal(model.output(q,args.loss*100)):null,
       scope:'Market quotes are independent. No execution, no future exit guarantee. Excludes network fees.'
@@ -615,7 +659,7 @@ const Published=[{"hash":"1fc582082012310c735315d5a2425e302610441951111119c3f876
     }
     fail('SKEW');
   }
-  globalThis.ExitLive=Object.freeze({query,urls,combine,poolId,base});
+  globalThis.ExitLive=Object.freeze({query,urls,combine,poolId,base,paths,compareSales});
 })();
 
 /* A reproducible description of a wallet preview. No account data or network writes. */
@@ -831,7 +875,7 @@ function payment(){
         </div>
         <p class="compact">${T('The model removes the same percentage of both reserves. It includes a 0.30% pool fee.','Le modèle réduit les deux réserves du même pourcentage et inclut les frais du pool de 0,30 %.')}</p>
         <hr>
-        <p class="small">${T('For a different asset, use Live check and select “Test a minimum payout”.','Pour un autre actif, ouvre Analyse en direct et sélectionne « Tester un montant minimum ».')}</p>
+        <p class="small">${T('For a different asset, use Live check and select “Test a minimum payout”.','Pour un autre actif, ouvre Routes et direct et sélectionne « Tester un montant minimum ».')}</p>
       </form>
       <section id="payView" aria-live="polite" aria-atomic="true"></section>
     </div>
@@ -932,13 +976,90 @@ function renderPayments(results,isArchive){
     <p class="compact payFoot">${T('Pool math only. No account checks, network fees or other routes.','Calcul limité au pool, hors contraintes de compte, frais réseau et autres routes.')}</p>`;
 }
 
+/* A quote disappearing is a sensitivity test. Never sum overlapping routes. */
+function routeCase(data, minimum, excludeBest){
+  const threshold=ExitCore.units(minimum);
+  if(!threshold || typeof excludeBest!=='boolean')throw Error('TARGET');
+  const included=data.slice(excludeBest?1:0);
+  const passing=included.filter(p=>ExitCore.units(p.xlm)>=threshold);
+  return {minimum:ExitCore.decimal(threshold),excludeBest,remaining:included.length,
+    count:passing.length, best:included[0]??null,
+    direct:included.find(p=>p.via.length===0)??null,tradeAuthorized:false};
+}
+function loadRoutes(){
+  const r=RouteArchive;
+  const paths=ExitLive.paths({_embedded:{records:r.records}},r,ExitCore.units(r.quantity),true);
+  return {...r,sellPaths:paths,sellRoutes:ExitLive.compareSales(paths)};
+}
+function routeShell(id,archived){
+  return `<section class="pathcase" id="${id}">
+    <div class="between"><h2>${T('Would another path clear?','Une autre route suffit-elle ?')}</h2>${chip(archived?T('Testnet archive','Archive Testnet'):T('Live quote','Devis en direct'))}</div>
+    <p class="compact" id="${id}Info"></p>
+    <div class="pathcontrols"><label for="${id}Min">${T('Minimum in XLM','Minimum en XLM')}
+    <input type="text" inputmode="decimal" autocomplete="off" id="${id}Min" maxlength="20"></label>
+    ${button(id+'Drop',T('Remove best path','Retirer la meilleure route'),'action')}</div>
+    <div aria-live="polite" id="${id}Chart"></div>
+    <details><summary>${T('Path identities & limits','Identité des actifs et limites')}</summary><div id="${id}Ids" class="small body"></div></details>
+    ${archived?button('tryRoute',T('Load this asset in the form ↑','Charger cet actif dans le formulaire ↑'),'link'):''}
+    </section>`;
+}
+function attachRoutes(id,data,archived,stillFresh){
+  const rows=data.sellPaths;
+  const min=$(id+'Min'),drop=$(id+'Drop'),chart=$(id+'Chart');
+  const label=p=>[data.code,...p.via.map(a=>a.split(':')[0]),'XLM'].map(esc).join(' → ');
+  const pathIds=[data.code+':'+data.issuer,...new Set(rows.flatMap(r=>r.via))];
+  const stamp=esc(data.closedAt.replace('T',' ').replace('Z',' UTC'));
+  $(id+'Info').innerHTML=exact(data.quantity)+' '+esc(data.code)+' · '+external(base+'ledgers/'+data.ledger,'#'+data.ledger)+' · '+stamp;
+  $(id+'Ids').innerHTML=pathIds.map(asset=>'<div class="mono">'+esc(asset)+'</div>').join('')+
+    '<p class="mt">'+T('A direct quote can use orders, pools or both. This test hides the top result and keeps the remaining quotes unchanged. Paths may share liquidity. No execution, network fees or holder check is implied.',
+    'Un devis direct peut utiliser le carnet et des pools. Le test masque le meilleur résultat sans modifier les autres devis. Les routes peuvent partager la même liquidité. Exécution, frais réseau et solde du détenteur restent à vérifier.')+'</p>';
+  min.value=archived?exact('0.0700000'):exact(rows[0]?.xlm||'');
+  let excluded=false;
+  drop.disabled=!rows.length;
+  function paintPaths(){
+    if(!archived&&!stillFresh())return;
+    drop.textContent=excluded?T('Restore best path','Rétablir la meilleure route'):T('Remove best path','Retirer la meilleure route');
+    drop.setAttribute('aria-pressed',String(excluded));
+    if(!rows.length){min.disabled=true;chart.textContent=T('No path returned.','Aucune route renvoyée.');return}
+    let scenario;
+    try{scenario=routeCase(rows,min.value.trim().replace(',','.'),excluded)}
+    catch{min.setAttribute('aria-invalid','true');chart.textContent=T('Enter a positive amount with up to 7 decimal places.','Saisis un montant positif avec 7 décimales au maximum.');return}
+    min.removeAttribute('aria-invalid');
+    const threshold=units(scenario.minimum);
+    const top=units(rows[0].xlm);
+    const scale=top>threshold?top:threshold;
+    const percent=x=>Number(x*10000n/scale)/100;
+    const bars=rows.map((p,i)=>{
+      const x=units(p.xlm),hidden=excluded&&!i,pass=x>=threshold;
+      return `<div class="pathrow${hidden?' removed':''}"><div class="between"><strong>${label(p)}</strong><span>${exact(p.xlm)} XLM ${chip(hidden?T('Excluded','Retirée'):pass?T('Meets','Atteint'):T('Short','Sous le seuil'),hidden?'':pass?'ok':'bad')}</span></div>
+        <div class="pathbar"><div style="width:${percent(x)}%;background:var(--${pass?'mint':'purple'})"></div><i style="left:${percent(threshold)}%"></i></div></div>`;
+    }).join('');
+    let explain=T('No other quote to compare.','Aucun autre devis disponible.');
+    if(scenario.best){
+      const diff=units(scenario.best.xlm)-threshold;
+      explain=(diff<0n?T('Short by ','Manque de '):T('Margin of ','Marge de '))+exact(decimal(diff<0n?-diff:diff))+' XLM';
+    }
+    const lead=scenario.count+' / '+scenario.remaining+' '+T('above or at the floor','au seuil ou au-dessus');
+    const gap=data.sellRoutes.gainOverDirectXlm;
+    chart.innerHTML=bars+'<div class="pathverdict"><b>'+lead+'</b><span>'+explain+'</span></div>'+
+      (gap!==null&&!excluded?'<p class="small mt">'+T('Best quote over direct path','Écart entre meilleur devis et trajet direct')+' · +'+exact(gap)+' XLM</p>':'');
+  }
+  min.oninput=paintPaths;
+  drop.onclick=()=>{excluded=!excluded;paintPaths()};
+  if(archived)$('tryRoute').onclick=()=>{
+    fill({...defaults(data),amount:data.quantity});$('symbol').dispatchEvent(new Event('input',{bubbles:true}));
+    $('submit').focus();
+  };
+  paintPaths();
+}
+
 
 const $=id=>document.getElementById(id);
 const {units,decimal,UNIT,assessAtBp,createPool}=ExitCore;
 const {base}=ExitLive;
 const [A,B]=Archive.pools;
 const models=Archive.pools.map(createPool);
-const state={q:100,bp:0,tol:20,tab:'stress',lang:location.hash==='#fr'?'fr':'en'};
+const state={q:100,bp:0,tol:20,tab:location.hash.endsWith('-routes')?'live':location.hash.endsWith('-payment')?'payment':'stress',lang:/^#fr(?:-|$)/.test(location.hash)?'fr':'en'};
 let observer, controller, fetched, lastConfig, expiry;
 let priorSale='0.0000000';
 const T=(en,fr)=>state.lang==='fr'?fr:en;
@@ -964,7 +1085,7 @@ function mount(){
   observer?.disconnect();controller?.abort();controller=null;clearTimeout(expiry);
   document.documentElement.lang=state.lang;
   $('head').innerHTML=`<div class="bar"><div class="logo"><i class="symbol"></i>Exit Lens</div>
-    <nav aria-label="${T('Views','Vues')}">${mark('stress',T('Stress test','Simulation'))}${mark('payment',T('Payment check','Paiement'))}${mark('live',T('Live check','Analyse en direct'))}${mark('replay',T('Trade replay','Relecture'))}</nav>
+    <nav aria-label="${T('Views','Vues')}">${mark('stress',T('Stress test','Simulation'))}${mark('payment',T('Payment check','Paiement'))}${mark('live',T('Live check','Routes et direct'))}${mark('replay',T('Trade replay','Relecture'))}</nav>
     <div class="row"><span class="net">Stellar Testnet</span>
       <div class="lang">${['en','fr'].map(lang=>button(lang,lang.toUpperCase(),lang===state.lang?'active':'')).join('')}</div>
     </div></div>`;
@@ -1211,7 +1332,7 @@ function empty(){
 }
 function live(){
   const input=(key,label,placeholder)=>`<label>${label}<input type="text" id="${key}" placeholder="${placeholder}" autocomplete="off" spellcheck="false" autocapitalize="off"></label>`;
-  $('root').innerHTML=hero(T('Check a Stellar asset','Analyser un actif Stellar'),
+  $('root').innerHTML=hero(T('Compare Stellar paths','Comparer les routes Stellar'),
    T('Look up a classic asset by code and issuer. All network requests go to Stellar Testnet.',
    'Recherche un actif classique par code et émetteur. Seul le réseau de test Stellar est interrogé.'))+
    `<div class="livegrid">
@@ -1225,10 +1346,12 @@ function live(){
    <button id="submit" class="primary" type="submit">${T('Check on Testnet','Interroger le Testnet')} →</button>
    <p class="small">${T('Only enter public Testnet addresses starting with G. The check sends them to Horizon. No keys or funds required.',
      'Saisis uniquement des adresses publiques de test commençant par G. Elles seront transmises à Horizon. Aucune clé ni somme à fournir.')}</p>
+   ${button('routeArchive',T('Show four archived paths','Voir les quatre routes archivées'),'action')}
    </form>
-   <article id="results" class="panel pad" aria-live="polite">${empty()}</article>
+   <article id="results" class="panel pad" aria-live="polite">${routeShell('demoRoutes',true)}</article>
    </div>`;
-  fill(lastConfig||defaults(A));
+  fill(lastConfig||{...defaults(RouteArchive),amount:'1'});
+  attachRoutes('demoRoutes',loadRoutes(),true);
   function invalidate(){
     if(controller){controller.abort();controller=null}
     $('submit').disabled=false;
@@ -1240,6 +1363,10 @@ function live(){
   for (const [k,p] of [['loadA',A],['loadB',B]]) $(k).onclick=()=>{
     fill({...readForm(),code:p.code,issuer:p.issuer});invalidate();
   };
+  const showArchive=()=>{
+    invalidate();$('results').innerHTML=routeShell('demoRoutes',true);attachRoutes('demoRoutes',loadRoutes(),true);
+  };
+  $('routeArchive').onclick=showArchive;
   if(fetched) showLive(fetched);
   $('lookup').onsubmit=async e=>{
     e.preventDefault();invalidate();
@@ -1315,6 +1442,7 @@ function showLive(d){
     ${kv(T('Holder trustline','Ligne du détenteur'),states[r.holder])}
     ${r.holder==='authorized'?kv(T('Available to sell','Disponible à la vente'),r.spendable===null?'—':exact(r.spendable))+
     kv(T('Trustline clawback','Récupération sur cette ligne'),flag(r.clawbackEnabled)):''}</div>
+    ${routeShell('quotePaths',false)}
     <h3 class="mt">${T('Pool-only simulation','Simulation du pool seul')}</h3>
     ${d.pool?kv(T('Output at observed reserves','Sortie aux réserves observées'),exact(d.poolOnlyXlm)+' XLM')+
     kv(T('After removing ','Après retrait de ')+bpText(d.withdrawalPct*100),exact(d.stressedPoolXlm)+' XLM'):
@@ -1330,6 +1458,7 @@ function showLive(d){
     if(fetched!==d || age>=60000 || age< -15000){expire();return false}
     return true;
   }
+  attachRoutes('quotePaths',d,false,stillFresh);
   if(d.pool)$('toPayment').onclick=()=>{
     if(!stillFresh())return;
     selectPaymentSnapshot(d);

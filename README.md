@@ -4,6 +4,8 @@
 
 Exit Lens helps Stellar wallet developers test what happens between quoting a token balance and showing a user how much they can actually receive. Payment teams can reproduce a bad preview, set a target in test XLM and save the exact case for a regression test. The browser app runs in English or French. It never connects a wallet, signs or submits a transaction.
 
+[Try the payment example](https://linodelafinance.github.io/exit-lens/#en-payment) · [Compare four paths](https://linodelafinance.github.io/exit-lens/#en-routes) · [Wallet integration](docs/WALLET.md)
+
 ## How to run
 
 From the repository root with Python 3.9 or later, run
@@ -39,6 +41,16 @@ node tools/check-payment.cjs --verify exit-lens-payment.json
 
 At 19.03% the verifier should report `calculationsMatch: true` and `passes: [false, false]`. The first value describes the consistency of the file. The two booleans describe whether pools A and B individually reach the minimum. Editing the first payout to `80.0000000` without changing the inputs makes the command fail.
 
+## Would the next path work?
+
+Open **Live check**. Before making a network request you can inspect [four archived paths](docs/ROUTES.md) for 1 test ARS from ledger 6,318,303. At a floor of 0.0700000 XLM, only the path through EXT clears. Click **Remove best path**. The next best quote is 0.0693380 XLM, a shortfall of **0.0006620 XLM**. Lower the target to 0.0693380 and it clears exactly. The comparison leaves other quotes fixed. Paths can share liquidity.
+
+Click **Check on Testnet** to repeat the lookup with current data. Live results can differ. The app compares each returned strict-send path with the same target, including intermediate assets identified by issuer. No order is placed.
+
+## Integrate a wallet preview
+
+Run `node examples/wallet.cjs` to see the [direct-quote guard](docs/WALLET.md) check the archived quote, both simulated withdrawals and a stale observation. It validates the issuer, amount, ledger and age before comparing seven-decimal amounts. Offline replays return `wouldPass`. No decision authorizes a trade.
+
 ## Other checks for a wallet team
 
 - **Stress test.** Compare two distinct issuers with the same ticker and starting reserve ratio. On B, multiplying the single-token quote by 100 implies 99.3023900 test XLM. Quoting 100 in one go returns 71.1938629. The [wallet example](docs/USE-CASE.md) quantifies the difference and describes the user need. No commercial wallet was tested.
@@ -66,12 +78,17 @@ python3 tools/build.py
 python3 tools/capture.py
 python3 tools/replay.py --self-test
 python3 tools/inspect_swap.py --self-test
+node examples/wallet.cjs
 node tools/receipts.cjs
 python3 tools/audit_reports.py --self-test
 node --test
 ```
 
 These commands never sign or submit transactions. The release has no signing or submission code. Use `python3 tools/audit_reports.py --online` or `node tools/verify.cjs` to check the published reports against Horizon. To compare archived receipts with Horizon, run `python3 tools/replay.py --online`. The optional [stdio MCP adapter](docs/AGENT.md) exposes the archived stress test to agents via `node tools/agent.cjs`.
+
+### Optional browser test
+
+With the Python Playwright package and Chromium installed, run `python3 tools/browser_test.py`. Set `EXIT_LENS_CHROMIUM` to use an existing Chromium executable. The check runs offline, including mock responses for the live form. The browser test is optional and separate from the application.
 
 ## License and data
 
