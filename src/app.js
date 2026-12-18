@@ -30,12 +30,12 @@ function mount(){
   observer?.disconnect();controller?.abort();controller=null;clearTimeout(expiry);
   document.documentElement.lang=state.lang;
   $('head').innerHTML=`<div class="bar"><div class="logo"><i class="symbol"></i>Exit Lens</div>
-    <nav aria-label="${T('Views','Vues')}">${mark('stress',T('Stress test','Simulation'))}${mark('live',T('Live check','Analyse en direct'))}${mark('replay',T('Trade replay','Relecture'))}</nav>
+    <nav aria-label="${T('Views','Vues')}">${mark('stress',T('Stress test','Simulation'))}${mark('payment',T('Payment check','Paiement'))}${mark('live',T('Live check','Analyse en direct'))}${mark('replay',T('Trade replay','Relecture'))}</nav>
     <div class="row"><span class="net">Stellar Testnet</span>
       <div class="lang">${['en','fr'].map(lang=>button(lang,lang.toUpperCase(),lang===state.lang?'active':'')).join('')}</div>
     </div></div>`;
   $('foot').innerHTML=`<div>${T('Test assets have no monetary value. Read-only. No wallet connection, signing or trading.','Les actifs de test n’ont aucune valeur monétaire. Lecture seule, sans connexion de portefeuille, signature ni ordre.')}</div>`;
-  for(const id of ['stress','live','replay']) $(id).onclick=()=>{if(id===state.tab)return;state.tab=id;mount()};
+  for(const id of ['stress','payment','live','replay']) $(id).onclick=()=>{if(id===state.tab)return;if(state.tab==='live')lastConfig=readForm();state.tab=id;mount()};
   for(const lang of ['en','fr']) $(lang).onclick=()=>{
     if(state.lang===lang)return;
     const values=state.tab==='live'?readForm():null;
@@ -45,7 +45,7 @@ function mount(){
     if(opened&&$('evidence'))$('evidence').open=true;
     if(showedProofs&&$('proofPanel'))$('proofPanel').open=true;
   };
-  if(state.tab==='stress')stress();else if(state.tab==='live')live();else replay();
+  if(state.tab==='stress')stress();else if(state.tab==='live')live();else if(state.tab==='payment')payment();else replay();
 }
 function range(id,label,min,max,value,step=1){
   return `<div><div class="between"><label for="${id}">${label}</label><output id="${id}Out" for="${id}"></output></div><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}">`;
@@ -173,8 +173,13 @@ function paintWallet(results){
       <p class="compact">${T('Difference','Écart')} <b>${exact(r.excessXlm)} XLM</b> · ${T('Marker at ','Repère à ')}${fmt(r.minimumXlm)} XLM</p></div>`;
     }).join('')}</div>
     <div class="actionbar"><span class="compact">${T('Hypothetical wallet preview. No wallet app is being tested.','Exemple de calcul théorique, sans évaluation d’un portefeuille particulier.')}</span>
-    ${button('tryWallet',T('Load 100-token example','Exemple de 100 jetons'),'action')}</div>`;
+    <div class="meta">${button('tryWallet',T('Load 100-token example','Exemple de 100 jetons'),'action')}
+    ${button('fromStress',T('Test this minimum →','Tester ce minimum →'),'action')}</div></div>`;
   $('tryWallet').onclick=()=>$('reset').click();
+  $('fromStress').onclick=()=>{
+    selectPaymentArchive(String(state.q),results[0].minimumXlm,state.bp);
+    state.tab='payment';mount();window.scrollTo(0,0);
+  };
 }
 function draw(results){
   const el=$('graph');if(!el)return;
@@ -271,16 +276,16 @@ function empty(){
    'L’adresse publique facultative sert à lire les droits et le solde disponible sur cette ligne de confiance. Laisse ce champ vide pour analyser uniquement le marché.')}</p>`;
 }
 function live(){
-  const input=(key,label,placeholder,limit)=>`<label>${label}<input type="text" id="${key}" maxlength="${limit}" placeholder="${placeholder}" autocomplete="off" spellcheck="false" autocapitalize="off"></label>`;
+  const input=(key,label,placeholder)=>`<label>${label}<input type="text" id="${key}" placeholder="${placeholder}" autocomplete="off" spellcheck="false" autocapitalize="off"></label>`;
   $('root').innerHTML=hero(T('Check a Stellar asset','Analyser un actif Stellar'),
    T('Look up a classic asset by code and issuer. All network requests go to Stellar Testnet.',
    'Recherche un actif classique par code et émetteur. Seul le réseau de test Stellar est interrogé.'))+
    `<div class="livegrid">
    <form id="lookup" autocomplete="off" class="panel pad">
    <div class="between"><h2>${T('Market','Marché')}</h2><div class="meta">${button('loadA','Pool A')}${button('loadB','Pool B')}</div></div>
-   <div class="formgrid">${input('symbol',T('Asset code','Code du jeton'),'FLUTTER',12)}${input('qty',T('Quantity','Quantité'),'100',22)}</div>
-   ${input('issuer',T('Issuer · public address','Émetteur · adresse publique'),'G…',100)}
-   ${input('holder',T('Holder · optional public address','Détenteur · adresse publique facultative'),'G…',100)}
+   <div class="formgrid">${input('symbol',T('Asset code','Code du jeton'),'FLUTTER')}${input('qty',T('Quantity','Quantité'),'100')}</div>
+   ${input('issuer',T('Issuer · public address','Émetteur · adresse publique'),'G…')}
+   ${input('holder',T('Holder · optional public address','Détenteur · adresse publique facultative'),'G…')}
    <div class="between">${button('sample',T('Use sample holder','Compte exemple'),'link')}${button('clear',T('Clear holder','Effacer le compte'),'link')}</div>
    ${range('remove',T('Simulate withdrawal','Retrait simulé'),0,90,50,5)}</div>
    <button id="submit" class="primary" type="submit">${T('Check on Testnet','Interroger le Testnet')} →</button>
@@ -318,6 +323,8 @@ function live(){
       const code=error.message;
       const msg=['INPUT','QUANTITY','DECIMAL','OVERFLOW'].includes(code)?
         T('Check the code, the 56-character G addresses and a positive quantity with at most seven decimals.','Vérifie le code, les adresses G de 56 caractères et la quantité positive de sept décimales au maximum.'):
+        code==='POOL_ID'?T('Pool ID does not match this asset and issuer.','L’identifiant du pool ne correspond pas au jeton et à son émetteur.'):
+        code==='CRYPTO'?T('Use HTTPS or localhost in a browser with Web Crypto to validate the pool.','Utilise HTTPS ou localhost avec un navigateur compatible Web Crypto pour vérifier le pool.'):
         code==='STALE'?T('Snapshot outside the freshness window. Check your clock and retry.','Relevé trop ancien ou daté du futur. Vérifie ton horloge et réessaie.'):
         code==='HTTP 404'?T('A Testnet account or ledger was not found. The network may have reset.','Compte ou registre de test introuvable. Une réinitialisation est possible.'):
         code==='SKEW'||code==='LEDGER'?T('The data could not be tied to a single ledger. Try again.','Les données ne correspondent pas à un registre unique. Réessaie.'):
@@ -379,11 +386,22 @@ function showLive(d){
     kv(T('After removing ','Après retrait de ')+bpText(d.withdrawalPct*100),exact(d.stressedPoolXlm)+' XLM'):
     '<p class="muted">'+T('No supported direct XLM pool returned.','Aucun pool direct XLM compatible reçu.')+'</p>'}
     ${pressure(d)}
+    ${d.pool?button('toPayment',T('Test a minimum payout →','Tester un montant minimum →'),'action mt'):''}
     <details class="panel"><summary>${T('Inspect routes','Examiner les routes')} · ${d.buyPaths.length+d.sellPaths.length}</summary>
     <div class="body"><b>${T('Sell via','Vente via')}</b>${pathList(d.sellPaths)}<br><b>${T('Buy via','Achat via')}</b>${pathList(d.buyPaths)}
     <p class="small mt">${T('Direct paths may use the order book, a pool or both. Paths can overlap and are never added together.','Une route directe peut utiliser le carnet, le pool ou les deux. Des routes peuvent se recouper. Leurs montants ne sont jamais additionnés.')}</p></div></details>
     <div class="actionbar">${external(base+'accounts/'+d.issuer,T('Issuer','Émetteur'))}${d.pool?external(base+'liquidity_pools/'+d.pool.id,'Pool'):''}${button('saveLive',T('Export result ↓','Exporter le résultat ↓'))}</div>`;
-  $('saveLive').onclick=()=>Date.now()-Date.parse(d.closedAt)>=60000?expire():download('exit-lens-testnet-'+d.ledger+'.json',{...d,tolerancePct:state.tol,
+  function stillFresh(){
+    const age=Date.now()-Date.parse(d.closedAt);
+    if(fetched!==d || age>=60000 || age< -15000){expire();return false}
+    return true;
+  }
+  if(d.pool)$('toPayment').onclick=()=>{
+    if(!stillFresh())return;
+    selectPaymentSnapshot(d);
+    state.tab='payment';mount();window.scrollTo(0,0);
+  };
+  $('saveLive').onclick=()=>stillFresh()&&download('exit-lens-testnet-'+d.ledger+'.json',{...d,tolerancePct:state.tol,
     maxTotalWithdrawalBp:d.pool?createPool(d.pool).breakpoint(units(d.quantity),state.tol):null,tradeAuthorized:false});
 }
 function reproduce(r){

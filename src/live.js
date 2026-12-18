@@ -3,7 +3,7 @@
   'use strict';
   const base='https://horizon-testnet.stellar.org/';
   const {units,decimal,createPool}=globalThis.ExitCore;
-  const {isAccountId,inspect}=globalThis.ExitRisk;
+  const {isAccountId,publicKeyBytes,inspect}=globalThis.ExitRisk;
   const fail=reason=>{throw Error(reason)};
   const typeOfCode=code=>code.length<=4?'credit_alphanum4':'credit_alphanum12';
   const isHash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
@@ -56,6 +56,26 @@
     if(!units(x)||!units(y))return null;
     return {code:asset.code,issuer:asset.issuer,id:r.id,feeBp:r.fee_bp,reserveIn:x,reserveOut:y};
   }
+  // The ID binds the two assets and the fee. It cannot authenticate reserves.
+  // Stellar XDR sorts native before both classic credit asset types.
+  async function poolId(code,issuer){
+    const key=publicKeyBytes(issuer);
+    if(!key||typeof code!=='string'||!/^[a-zA-Z0-9]{1,12}$/.test(code))fail('INPUT');
+    if(!globalThis.crypto?.subtle)fail('CRYPTO');
+    const width=code.length<=4?4:12;
+    // LiquidityPoolParameters: constant-product (0), native (0), credit
+    // type (1 or 2), padded code, Ed25519 (0), public key, fee in bp.
+    const xdr=new Uint8Array(52+width);
+    const view=new DataView(xdr.buffer);
+    view.setUint32(8,width===4?1:2);
+    xdr.set(new TextEncoder().encode(code),12);
+    xdr.set(key,16+width);
+    view.setUint32(48+width,30);
+    const hash=await globalThis.crypto.subtle.digest('SHA-256',xdr);
+    return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
+  }
+  // Synchronous decoding only. query() checks the reported pool ID
+  // against the expected parameters before returning a live observation.
   function combine(records,args){
     validate(args);
     if(!Array.isArray(records)||records.length!==(args.holder?5:4))fail('BAD_DATA');
@@ -109,6 +129,8 @@
       const rows=await Promise.all(routes.map(r=>get(r,signal)));
       if(rows.every(r=>r.ledger===rows[0].ledger)){
         const result=combine(rows,args);
+        if(result.pool && result.pool.id!==await poolId(args.code,args.issuer))fail('POOL_ID');
+        signal?.throwIfAborted?.();
         const res=await fetch(base+'ledgers/'+result.ledger,{signal,credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer'});
         if(!res.ok)fail('HTTP '+res.status);
         const chain=await res.json();
@@ -128,5 +150,5 @@
     }
     fail('SKEW');
   }
-  globalThis.ExitLive=Object.freeze({query,urls,combine,base});
+  globalThis.ExitLive=Object.freeze({query,urls,combine,poolId,base});
 })();

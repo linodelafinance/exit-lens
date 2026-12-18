@@ -7,13 +7,13 @@
 
   // SEP-23. Only a public Ed25519 account ID (G...) is accepted here.
   // This checks formatting and transmission errors, not account ownership.
-  function isAccountId(value) {
-    if (typeof value !== 'string' || value.length !== 56 || value[0] !== 'G') return false;
+  function publicKeyBytes(value) {
+    if (typeof value !== 'string' || value.length !== 56 || value[0] !== 'G') return null;
     const bytes = new Uint8Array(35);
     let offset = 0, pending = 0, bits = 0;
     for (const ch of value) {
       const digit = base32.indexOf(ch);
-      if (digit < 0) return false;
+      if (digit < 0) return null;
       pending = (pending << 5) | digit;
       bits += 5;
       if (bits >= 8) {
@@ -22,7 +22,7 @@
         pending &= (1 << bits) - 1;
       }
     }
-    if (bytes[0] !== (6 << 3)) return false;
+    if (bytes[0] !== (6 << 3)) return null;
     // CRC16-XModem over version + key, recorded little-endian.
     let crc = 0;
     for (let i = 0; i < 33; i++) {
@@ -31,7 +31,12 @@
         crc = ((crc << 1) ^ ((crc & 0x8000) ? 0x1021 : 0)) & 0xffff;
       }
     }
-    return crc === (bytes[33] | (bytes[34] << 8));
+    if (crc !== (bytes[33] | (bytes[34] << 8))) return null;
+    return bytes.slice(1, 33);
+  }
+
+  function isAccountId(value) {
+    return publicKeyBytes(value) !== null;
   }
 
   function accountId(raw) {
@@ -87,15 +92,19 @@
       result.holder = 'issuer';
       return result;
     }
-    // Every existing classic account has at least its native balance.
-    // An empty array indicates incomplete data, not proof of an absent line.
+    // A complete classic account has exactly one native XLM balance.
+    // Do not infer either sufficient inventory or a missing trustline from a partial response.
     if (!Array.isArray(holderAccount.balances) || !holderAccount.balances.length) return result;
 
-    let line = null;
+    let line = null, nativeSeen = false;
     for (const item of holderAccount.balances) {
       if (!item || typeof item !== 'object') return result;
       if (item.asset_type === 'native' || item.asset_type === 'liquidity_pool_shares') {
         if (item.asset_code != null || item.asset_issuer != null) return result;
+        if (item.asset_type === 'native') {
+          if (nativeSeen || parseAmount(item.balance) === null) return result;
+          nativeSeen = true;
+        }
         continue;
       }
       if (!validCode(item.asset_code) || item.asset_type !== assetType(item.asset_code) ||
@@ -104,6 +113,7 @@
       if (line) return result;  // Two entries for one trustline are ambiguous.
       line = item;
     }
+    if (!nativeSeen) return result;
     if (!line) {
       result.holder = 'no_line';
       result.spendable = decimal(0n);
@@ -136,5 +146,5 @@
     return result;
   }
 
-  globalThis.ExitRisk = Object.freeze({isAccountId, inspect});
+  globalThis.ExitRisk = Object.freeze({isAccountId, publicKeyBytes, inspect});
 })();

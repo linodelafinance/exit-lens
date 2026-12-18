@@ -119,3 +119,33 @@ nav button{font-size:13px;padding:9px 4px}.pad,.chartpanel,.controls{padding:15p
 .proofChecks>div{display:flex;flex-direction:column;align-items:flex-start;gap:8px;font-size:13px;color:var(--soft)}
 .proofChecks button{font-weight:600;min-height:42px}
 @media(max-width:600px){.proofChecks{grid-template-columns:1fr}.proofChecks button{width:100%}}
+/* Absolute payout check */
+.payout{display:grid;grid-template-columns: minmax(270px,.83fr) minmax(0,2fr);gap:18px;align-items:start}
+#payView,.payCard,.payHeading{min-width:0;overflow-wrap:anywhere}
+.payForm{gap:17px}
+.payForm [aria-invalid=true]{border-color:var(--red)}
+#payChoices button{font-size:12px;min-height:34px}
+#payExport:disabled{cursor:default}
+.payHeading .compact{margin-top:5px}
+.payHeading .between,.payCard .between{flex-wrap:wrap}
+.payCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.payCards.one{grid-template-columns:1fr}
+.payCard{--c:var(--mint);padding:21px}
+.payCard+.payCard{--c:var(--purple)}
+.payCard .mono{margin:8px 0 16px;font-size:12px}
+.payCard .dot{margin-right:4px}
+.payOutput{font-size:clamp(23px,2.55vw,34px);line-height:1.26;letter-spacing:-.043em;font-weight:625}
+.payOutput small{font-size:14px;letter-spacing:0}
+.payBar{height:5px;background:#283347;border-radius:4px;margin:12px 0 9px;overflow:hidden}
+.payBar span{display:block;background:var(--c);height:100%;border-radius:4px}
+.payDelta{font-size:13px;font-weight:550;margin-bottom:10px}
+.payCard .kv{font-size:13px;flex-wrap:wrap;gap:4px}
+.payCard .kv strong{font-size:13px;margin-left:auto}
+.need{padding:10px 12px;border-radius:9px;background:var(--sub);margin-top:16px}
+.need strong{font-weight:620;font-size:16px;color:var(--c)}
+.payFoot{margin:12px 0 0}
+#payView button,.wallet button{white-space:normal}
+@media(min-width:851px) and (max-width:1024px){.payCard{padding:14px}nav button{font-size:13px;padding:8px 6px}.payForm{padding:16px}.net{display:none}}
+@media(max-width:850px){.payout{grid-template-columns:1fr}.payForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.payForm>.between,.payForm .compact,.payForm .small{grid-column:1/-1}.payForm hr{display:none}.payForm #payChoices{align-self:center;flex-wrap:wrap}.payForm #payChoices button{min-width:57px}}
+@media(max-width:620px){.bar nav{display:grid;grid-template-columns:1fr 1fr}.payCards{grid-template-columns:1fr}.payForm>div:not(.between){grid-column:1/-1}.payCard{padding:17px}.payOutput{font-size:29px}.payForm input[type=text]{font-size:16px}.payForm label{font-size:12px}.payForm .small{display:none}.paySource button{white-space:normal}.payForm label[for="payQty"],.payForm label[for="payMinimum"]{display:flex;flex-direction:column;justify-content:space-between;overflow-wrap:anywhere}}
+.payCard[data-pass=false] .payBar span{background:var(--warn)}
