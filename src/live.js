@@ -24,24 +24,48 @@
     return {ledger,data:await res.json()};
   }
   function paths(data,asset,q,sell){
+    if(typeof asset?.code!=='string'||!/^[a-zA-Z0-9]{1,12}$/.test(asset.code)||
+      !isAccountId(asset.issuer)||typeof q!=='bigint'||q<=0n||typeof sell!=='boolean')fail('INPUT');
     const rows=data?._embedded?.records;
     if(!Array.isArray(rows)) fail('BAD_DATA');
     const left=sell?'source':'destination',right=sell?'destination':'source';
-    return rows.map(p=>{
+    const routes=new Map();
+    for(const p of rows){
       if(!p||p[left+'_asset_type']!==typeOfCode(asset.code)||p[right+'_asset_issuer']!=null||p[right+'_asset_code']!=null||p[left+'_asset_code']!==asset.code||p[left+'_asset_issuer']!==asset.issuer||
-        p[right+'_asset_type']!=='native'||units(p[left+'_amount'])!==q||!Array.isArray(p.path)||
-        !units(p[right+'_amount'])||p.path.length>5)fail('BAD_DATA');
-      const via=p.path.map(a=>{
-        if(!a)fail('BAD_DATA');
-        if(a.asset_type==='native'&&a.asset_code==null&&a.asset_issuer==null)return 'XLM';
-        if(typeof a.asset_code!=='string'||a.asset_type!==typeOfCode(a.asset_code)||!isAccountId(a.asset_issuer)||!/^[a-zA-Z0-9]{1,12}$/.test(a.asset_code))fail('BAD_DATA');
-        return a.asset_code+':'+a.asset_issuer;
-      });
-      return {xlm:p[right+'_amount'],via};
-    }).sort((a,b)=>{
-      const x=units(a.xlm),y=units(b.xlm);
-      return (x===y?0:x>y?1:-1)*(sell?-1:1);
-    });
+        p[right+'_asset_type']!=='native'||units(p[left+'_amount'])!==q||!Array.isArray(p.path)||p.path.length>5)fail('BAD_DATA');
+      const amount=units(p[right+'_amount']);
+      if(!amount)fail('BAD_DATA');
+      // Native XLM is already an endpoint. Every intermediate must be
+      // credit and distinct from the other endpoint and earlier legs.
+      const seen=new Set([asset.code+':'+asset.issuer]),via=[];
+      for(const a of p.path){
+        if(typeof a?.asset_code!=='string'||a.asset_type!==typeOfCode(a.asset_code)||!isAccountId(a.asset_issuer)||!/^[a-zA-Z0-9]{1,12}$/.test(a.asset_code))fail('BAD_DATA');
+        const id=a.asset_code+':'+a.asset_issuer;
+        if(seen.has(id))fail('BAD_DATA');
+        seen.add(id);
+        via.push(id);
+      }
+      // Both endpoints and the issued quantity are fixed. An identical
+      // sequence cannot justify two conflicting payouts in one snapshot.
+      const key=via.join(',');
+      if(routes.has(key)&&routes.get(key).amount!==amount)fail('BAD_DATA');
+      routes.set(key,{amount,via,key});
+    }
+    return [...routes.values()].sort((a,b)=>{
+      if(a.amount!==b.amount)return (a.amount>b.amount?1:-1)*(sell?-1:1);
+      return a.via.length-b.via.length||(a.key<b.key?-1:a.key>b.key?1:0);
+    }).map(({amount,via})=>({xlm:decimal(amount),via}));
+  }
+  function compareSales(routes){
+    const best=routes[0]??null;
+    const direct=routes.find(r=>!r.via.length)??null;
+    const alternative=routes.find(r=>r.via.length)??null;
+    const gap=route=>decimal(units(best.xlm)-units(route.xlm));
+    return {
+      best,direct,alternative,
+      gainOverDirectXlm:direct&&alternative?gap(direct):null,
+      gapToSecondXlm:routes.length>1?gap(routes[1]):null
+    };
   }
   function marketPool(data,asset){
     const rows=data?._embedded?.records;
@@ -102,7 +126,7 @@
       network:'testnet',source:'Horizon',ledger:issuer.ledger,code:args.code,issuer:args.issuer,quantity:decimal(q),
       risk,holderCoverage:risk.holder==='authorized'&&risk.spendable!==null?
         (units(risk.spendable)>=q?'sufficient':'insufficient'):'unverified',
-      sellPaths,buyPaths,pool,withdrawalPct:args.loss,
+      sellPaths,sellRoutes:compareSales(sellPaths),buyPaths,pool,withdrawalPct:args.loss,
       poolOnlyXlm:model?decimal(model.output(q)):null,
       stressedPoolXlm:model?decimal(model.output(q,args.loss*100)):null,
       scope:'Market quotes are independent. No execution, no future exit guarantee. Excludes network fees.'
@@ -150,5 +174,5 @@
     }
     fail('SKEW');
   }
-  globalThis.ExitLive=Object.freeze({query,urls,combine,poolId,base});
+  globalThis.ExitLive=Object.freeze({query,urls,combine,poolId,base,paths,compareSales});
 })();

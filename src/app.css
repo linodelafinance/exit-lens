@@ -149,3 +149,22 @@ nav button{font-size:13px;padding:9px 4px}.pad,.chartpanel,.controls{padding:15p
 @media(max-width:850px){.payout{grid-template-columns:1fr}.payForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.payForm>.between,.payForm .compact,.payForm .small{grid-column:1/-1}.payForm hr{display:none}.payForm #payChoices{align-self:center;flex-wrap:wrap}.payForm #payChoices button{min-width:57px}}
 @media(max-width:620px){.bar nav{display:grid;grid-template-columns:1fr 1fr}.payCards{grid-template-columns:1fr}.payForm>div:not(.between){grid-column:1/-1}.payCard{padding:17px}.payOutput{font-size:29px}.payForm input[type=text]{font-size:16px}.payForm label{font-size:12px}.payForm .small{display:none}.paySource button{white-space:normal}.payForm label[for="payQty"],.payForm label[for="payMinimum"]{display:flex;flex-direction:column;justify-content:space-between;overflow-wrap:anywhere}}
 .payCard[data-pass=false] .payBar span{background:var(--warn)}
+.pathcase {margin:20px 0 0;padding-top:18px;border-top:1px solid var(--line);min-width:0;overflow-wrap:anywhere}
+.pathcase:first-child {margin:0;padding:0;border:none}
+.pathcase .between,.pathcontrols,.pathverdict{flex-wrap:wrap}
+.pathcontrols,.pathverdict{display:flex;align-items:end;justify-content:space-between;gap:12px}
+.pathcontrols {margin:18px 0 21px}
+.pathcontrols label{flex:1;min-width:146px;font-size:13px;color:var(--soft)}
+.pathcontrols input{font-family:var(--mono);max-width:230px}
+.pathcontrols [aria-invalid=true]{border-color:var(--red)}
+.pathcontrols button,.pathcase .link{white-space:normal}
+.pathrow{font-size:14px;padding:7px 0}
+.pathrow .pill{min-width:63px;margin-left:6px;justify-content:center}
+.pathrow.removed{opacity:.6;text-decoration:line-through}
+.pathbar{height:6px;margin:9px 0;border-radius:4px;background:#293448;position:relative}
+.pathbar div {height:100%;border-radius:4px}
+.pathbar i{position:absolute;height:14px;top:-4px;width:2px;background:white;transform:translateX(-2px);box-shadow:0 0 0 1px #0e1520}
+.pathverdict{border-radius:10px;background:var(--sub);padding:14px 16px;font-size:14px}
+.pathverdict span{color:var(--soft)}
+.pathcase .mono{margin-bottom:6px}
+@media(max-width:600px){.pathcontrols input{max-width:none}.pathcontrols button{width:100%}.pathrow .between{gap:4px}.pathrow strong{flex-basis:100%}}

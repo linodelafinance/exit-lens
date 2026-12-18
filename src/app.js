@@ -4,7 +4,7 @@ const {units,decimal,UNIT,assessAtBp,createPool}=ExitCore;
 const {base}=ExitLive;
 const [A,B]=Archive.pools;
 const models=Archive.pools.map(createPool);
-const state={q:100,bp:0,tol:20,tab:'stress',lang:location.hash==='#fr'?'fr':'en'};
+const state={q:100,bp:0,tol:20,tab:location.hash.endsWith('-routes')?'live':location.hash.endsWith('-payment')?'payment':'stress',lang:/^#fr(?:-|$)/.test(location.hash)?'fr':'en'};
 let observer, controller, fetched, lastConfig, expiry;
 let priorSale='0.0000000';
 const T=(en,fr)=>state.lang==='fr'?fr:en;
@@ -30,7 +30,7 @@ function mount(){
   observer?.disconnect();controller?.abort();controller=null;clearTimeout(expiry);
   document.documentElement.lang=state.lang;
   $('head').innerHTML=`<div class="bar"><div class="logo"><i class="symbol"></i>Exit Lens</div>
-    <nav aria-label="${T('Views','Vues')}">${mark('stress',T('Stress test','Simulation'))}${mark('payment',T('Payment check','Paiement'))}${mark('live',T('Live check','Analyse en direct'))}${mark('replay',T('Trade replay','Relecture'))}</nav>
+    <nav aria-label="${T('Views','Vues')}">${mark('stress',T('Stress test','Simulation'))}${mark('payment',T('Payment check','Paiement'))}${mark('live',T('Live check','Routes et direct'))}${mark('replay',T('Trade replay','Relecture'))}</nav>
     <div class="row"><span class="net">Stellar Testnet</span>
       <div class="lang">${['en','fr'].map(lang=>button(lang,lang.toUpperCase(),lang===state.lang?'active':'')).join('')}</div>
     </div></div>`;
@@ -277,7 +277,7 @@ function empty(){
 }
 function live(){
   const input=(key,label,placeholder)=>`<label>${label}<input type="text" id="${key}" placeholder="${placeholder}" autocomplete="off" spellcheck="false" autocapitalize="off"></label>`;
-  $('root').innerHTML=hero(T('Check a Stellar asset','Analyser un actif Stellar'),
+  $('root').innerHTML=hero(T('Compare Stellar paths','Comparer les routes Stellar'),
    T('Look up a classic asset by code and issuer. All network requests go to Stellar Testnet.',
    'Recherche un actif classique par code et émetteur. Seul le réseau de test Stellar est interrogé.'))+
    `<div class="livegrid">
@@ -291,10 +291,12 @@ function live(){
    <button id="submit" class="primary" type="submit">${T('Check on Testnet','Interroger le Testnet')} →</button>
    <p class="small">${T('Only enter public Testnet addresses starting with G. The check sends them to Horizon. No keys or funds required.',
      'Saisis uniquement des adresses publiques de test commençant par G. Elles seront transmises à Horizon. Aucune clé ni somme à fournir.')}</p>
+   ${button('routeArchive',T('Show four archived paths','Voir les quatre routes archivées'),'action')}
    </form>
-   <article id="results" class="panel pad" aria-live="polite">${empty()}</article>
+   <article id="results" class="panel pad" aria-live="polite">${routeShell('demoRoutes',true)}</article>
    </div>`;
-  fill(lastConfig||defaults(A));
+  fill(lastConfig||{...defaults(RouteArchive),amount:'1'});
+  attachRoutes('demoRoutes',loadRoutes(),true);
   function invalidate(){
     if(controller){controller.abort();controller=null}
     $('submit').disabled=false;
@@ -306,6 +308,10 @@ function live(){
   for (const [k,p] of [['loadA',A],['loadB',B]]) $(k).onclick=()=>{
     fill({...readForm(),code:p.code,issuer:p.issuer});invalidate();
   };
+  const showArchive=()=>{
+    invalidate();$('results').innerHTML=routeShell('demoRoutes',true);attachRoutes('demoRoutes',loadRoutes(),true);
+  };
+  $('routeArchive').onclick=showArchive;
   if(fetched) showLive(fetched);
   $('lookup').onsubmit=async e=>{
     e.preventDefault();invalidate();
@@ -381,6 +387,7 @@ function showLive(d){
     ${kv(T('Holder trustline','Ligne du détenteur'),states[r.holder])}
     ${r.holder==='authorized'?kv(T('Available to sell','Disponible à la vente'),r.spendable===null?'—':exact(r.spendable))+
     kv(T('Trustline clawback','Récupération sur cette ligne'),flag(r.clawbackEnabled)):''}</div>
+    ${routeShell('quotePaths',false)}
     <h3 class="mt">${T('Pool-only simulation','Simulation du pool seul')}</h3>
     ${d.pool?kv(T('Output at observed reserves','Sortie aux réserves observées'),exact(d.poolOnlyXlm)+' XLM')+
     kv(T('After removing ','Après retrait de ')+bpText(d.withdrawalPct*100),exact(d.stressedPoolXlm)+' XLM'):
@@ -396,6 +403,7 @@ function showLive(d){
     if(fetched!==d || age>=60000 || age< -15000){expire();return false}
     return true;
   }
+  attachRoutes('quotePaths',d,false,stillFresh);
   if(d.pool)$('toPayment').onclick=()=>{
     if(!stillFresh())return;
     selectPaymentSnapshot(d);

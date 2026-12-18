@@ -33,7 +33,7 @@ function payment(){
         </div>
         <p class="compact">${T('The model removes the same percentage of both reserves. It includes a 0.30% pool fee.','Le modèle réduit les deux réserves du même pourcentage et inclut les frais du pool de 0,30 %.')}</p>
         <hr>
-        <p class="small">${T('For a different asset, use Live check and select “Test a minimum payout”.','Pour un autre actif, ouvre Analyse en direct et sélectionne « Tester un montant minimum ».')}</p>
+        <p class="small">${T('For a different asset, use Live check and select “Test a minimum payout”.','Pour un autre actif, ouvre Routes et direct et sélectionne « Tester un montant minimum ».')}</p>
       </form>
       <section id="payView" aria-live="polite" aria-atomic="true"></section>
     </div>
